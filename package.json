@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p config/tsconfig.core.json",
     "test": "vitest run --config config/vite.config.ts",
     "test:watch": "vitest --config config/vite.config.ts",
-    "test:e2e": "playwright test -c config/playwright.config.ts --project=mobile --project=pc",
+    "test:e2e": "playwright test -c config/playwright.config.ts --project=mobile --project=pc --project=pwa",
     "captures": "playwright test -c config/playwright.config.ts --project=captures"
   },
   "devDependencies": {

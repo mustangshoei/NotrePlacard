@@ -1,4 +1,7 @@
 import "./styles.css";
-import { start } from "./ui/app.js";
+import { notify, start } from "./ui/app.js";
+import { registerServiceWorker } from "./pwa/register";
 
-start();
+start().then(() => {
+  if (import.meta.env.PROD) registerServiceWorker(notify);
+});

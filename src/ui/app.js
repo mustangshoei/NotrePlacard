@@ -8,15 +8,16 @@ import {
   round, parseNum, stepOf, stepDelta, unitsOfFamily,
   plain, nameKey, brandKey, brandName, safeUrl, uid,
   fmt, unitLabel, qtyText, euros, today, dateText,
-  stamp as makeStamp, normalize,
+  stamp as makeStamp,
   isLow, sameLine, findInCart, cartEntryFor, increment, decrement, addToLine, putAway as putAwayCore,
   familyOf, productKey, perBase, baseUnit, byDate, recordsFor as recordsIn, offers as offersIn, trend,
   storeOf as storeIn, activeStores as activeIn, storeColor as colorIn, cartOffers as cartOffersIn, plan as planIn, estimate, ensureStore as ensureIn, isOld,
   ART_INFO, artFor as artForCore, artChoices, isPhoto,
-  removeRecords, setArtPref, setProfiles,
-  demoData, demoPrices,
+  removeRecords, setArtPref, setProfiles, mergeDb,
+  demoData,
 } from "../core/index.ts";
 import { ART } from "../art/svgs.ts";
+import { LocalStore } from "../storage/local.ts";
 
 /* ---------- Icônes (tracés façon Lucide) ---------- */
 const PATHS = {
@@ -66,23 +67,8 @@ const TABS = {
   envies:{label:"Nos Envies", icon:"heart", tag:"Les « un jour, on devrait… » enfin notés quelque part.", add:"Ajouter une envie"}
 };
 
-/* ---------- Stockage local (mode démo ; IndexedDB et Drive aux étapes suivantes) ---------- */
-const Store = {
-  KEY:"carnet-commun:versions",
-  ok:true,
-  load(){
-    try{
-      const d = normalize(JSON.parse(localStorage.getItem(this.KEY)), demoPrices);
-      if(d) return d;
-    }catch(e){}
-    return demoData();
-  },
-  save(data){
-    data.updatedAt = Date.now();
-    try{ localStorage.setItem(this.KEY, JSON.stringify(data)); this.ok = true; }
-    catch(e){ this.ok = false; }
-  }
-};
+/* ---------- Stockage local : IndexedDB (src/storage) ; Drive à l'étape suivante ---------- */
+const Store = LocalStore;
 
 let db;
 const ui = {tab:"placards", q:"", cat:"Tout", list:"all", favOnly:false, pq:"", pfilter:"all", cartSort:"rayon", cartStore:"all", zoom:2};
@@ -561,6 +547,7 @@ function openSheet({title, body, foot, onSubmit}){
 }
 function closeSheet(){
   sheet = null;
+  if(staleWhileSheet){ staleWhileSheet = false; setTimeout(reloadFromStore); }
   $("#sheetRoot").innerHTML = "";
   ["header","main","nav"].forEach(s=>$(s).inert=false);
   if(opener) document.querySelector(`[data-key="${CSS.escape(opener)}"]`)?.focus({preventScroll:true});
@@ -858,9 +845,9 @@ function namesSheet(){
 function syncSheet(){
   openSheet({
     title:"Mode Aperçu",
-    body:`<p class="info">Google Drive n'est <strong>pas encore connecté</strong>. Le carnet reste dans ce navigateur : l'autre téléphone ne voit pas encore vos changements.</p>
+    body:`<p class="info">Google Drive n'est <strong>pas encore connecté</strong>. Le carnet est gardé sur cet appareil, même hors ligne : l'autre téléphone ne voit pas encore vos changements.</p>
       <dl class="facts">
-        <div><dt>Sauvegarde locale</dt><dd>${Store.ok?"Active":"Indisponible ici"}</dd></div>
+        <div><dt>Sauvegarde sur cet appareil</dt><dd>${Store.ok?(Store.where==="IndexedDB"?"Active":"Active (mode réduit)"):"Indisponible ici"}</dd></div>
         <div><dt>État du carnet daté du</dt><dd>${new Date(db.updatedAt).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</dd></div>
         <div><dt>Contenu</dt><dd>${db.stock.length} en stock · ${db.cart.length} au panier · ${db.wishes.length} envie${db.wishes.length>1?"s":""} · ${db.prices.length} prix</dd></div>
       </dl>
@@ -930,8 +917,19 @@ const ACTIONS = {
 const WIDE = "(min-width: 900px)";
 function applyLayout(){ document.body.classList.toggle("pc", matchMedia(WIDE).matches); }
 
-export function start(){
-  db = Store.load();
+/* un autre onglet a enregistré : on fusionne sa version (jamais d'écrasement), après la fiche ouverte s'il y en a une */
+let staleWhileSheet = false;
+async function reloadFromStore(){
+  if(sheet){ staleWhileSheet = true; return; }
+  const other = await Store.load();
+  db = mergeDb(db, other).db; render();
+}
+
+export function notify(msg, label, action){ toast(msg, label, action); }
+
+export async function start(){
+  db = await Store.load();
+  Store.onExternalSave(reloadFromStore);
   applyLayout();
   matchMedia(WIDE).addEventListener("change", applyLayout);
   document.addEventListener("click", e => {
