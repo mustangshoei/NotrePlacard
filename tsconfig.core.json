@@ -1,0 +1,6 @@
+{
+  "//": "Garde-fou : le cœur doit compiler SANS le DOM (réutilisable dans l'appli native et sous Node).",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022"], "types": [] },
+  "include": ["src/core"]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "le-carnet-commun",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Le Carnet Commun : stock, courses, prix et envies, à deux, synchronisés par Google Drive.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "captures": "playwright test --project=captures"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
