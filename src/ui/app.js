@@ -959,6 +959,8 @@ function demoSheet(){
 /* ---------- Accueil : créer, rejoindre, ou essayer ---------- */
 function welcomeSheet(invite = Sync.readInvite()){
   const ready = Sync.configured();
+  /* Google se charge pendant qu'on lit l'accueil ; les boutons attendent qu'il soit prêt */
+  const loading = ready ? Sync.prepare() : Promise.resolve();
   let me = invite ? "elle" : "lui";
   const meField = `<div class="field"><span>Sur ce téléphone, je suis…</span><div class="seg" role="group" aria-label="Qui utilise ce téléphone" id="me">${["lui","elle"].map(p=>`<button type="button" class="${p}" data-me="${p}" aria-pressed="${p===me}">${p==="lui"?"Lui":"Elle"}</button>`).join("")}</div></div>`;
   const body = !ready
@@ -980,6 +982,12 @@ function welcomeSheet(invite = Sync.readInvite()){
     me = b.dataset.me;
     document.querySelectorAll("#me [data-me]").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.me===me)));
   });
+  if(ready && !Sync.googleReady){
+    const wait = [...document.querySelectorAll("#create,#join,#joinLink")];
+    wait.forEach(b=>{ b.disabled = true; b.dataset.label = b.textContent; b.textContent = "Connexion à Google…"; });
+    loading.then(()=>wait.forEach(b=>{ b.disabled = false; b.textContent = b.dataset.label; }))
+      .catch(e=>{ wait.forEach(b=>{ b.textContent = b.dataset.label; }); fail(`Google est injoignable : ${e.message}. Vérifie le réseau, ou un bloqueur de publicité, puis rouvre cette fiche.`); });
+  }
   const busy = (on, text) => {
     document.querySelectorAll("#sheetRoot .btn").forEach(b=>b.disabled = on);
     if(on){ $("#formError").hidden = true; toast(text); }

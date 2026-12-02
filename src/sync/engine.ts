@@ -59,6 +59,9 @@ export const Sync = {
   get account() { return settings.account || ""; },
   get ids() { return settings.ids; },
   configured: googleConfigured,
+  /** Charge Google en avance (accueil) : la fenêtre de connexion doit pouvoir s'ouvrir dès le clic. */
+  prepare() { if (googleConfigured()) return loadGoogle(); return Promise.resolve(); },
+  get googleReady() { return googleReady(); },
 
   /** Au démarrage : lit les réglages, choisit l'emplacement local, lance Google si besoin. */
   async init(h: Hooks): Promise<Mode> {
