@@ -11,8 +11,8 @@ Journal des choix validés par Théo (le plus récent en haut).
 
 | Sujet | Défaut proposé |
 |---|---|
-| Stratégie Drive (A, B ou C) | B, à confirmer par le spike (`docs/spike-drive.md`) |
-| Photos : dans le JSON ou fichiers séparés | Selon le spike ; avec B, un seul `photos.json` |
+| Stratégie Drive (A, B ou C) | **B**, soutenue par le spike du 2026-12-02 (`docs/spike-drive.md`) : reste l'accord de Théo |
+| Photos : dans le JSON ou fichiers séparés | `photos.json` fixe (les fichiers créés après coup sont invisibles pour l'autre, H5) |
 | Données de démo | Gardées derrière « Essayer en démo » |
 | Dessins utilisateur | Import de `.svg` seulement |
 | Nom, icône, écran de lancement | « Le Carnet Commun », tuile crème et ocre. Le dépôt s'appelle NotrePlacard : nom de l'appli à trancher. |

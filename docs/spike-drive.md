@@ -1,6 +1,8 @@
 # Spike Drive : ce que `drive.file` permet vraiment à deux
 
-**Statut : protocole prêt, résultats à venir.** Ce document sera complété avec les rapports des deux comptes, puis la stratégie retenue.
+**Statut : mené le 2026-12-02 avec deux vrais comptes. Stratégie B proposée, en attente de l'accord de Théo.**
+
+Conditions : compte A sur PC (Firefox 161), compte B sur téléphone Android (Samsung Internet 30, moteur Chrome 143), dossier partagé par l'appli elle-même (A2).
 
 ## Pourquoi ce spike
 
@@ -77,21 +79,31 @@ Optionnel, mais utile : refaire T0, B6, B4 et T1 **sur le téléphone Android**,
 
 ## Résultats
 
-_À remplir avec les deux rapports._
-
-| # | Résultat | Commentaire |
+| # | Résultat | Mesure |
 |---|---|---|
-| H1 | ? | |
-| H2 | ? | |
-| H3 | ? | |
-| H4 | ? | |
-| H5 | ? | |
-| H6 | ? | |
-| H7 | ? | |
-| H8 | ? | |
-| H9 | ? | |
-| H10 | ? | |
+| H1 | ✅ confirmée | B0 : dossier, carnet.json, photos, SVG → tous **404** sans Picker, alors que Drive les montre à B. |
+| H2 | ✅ confirmée | B1 : après choix du dossier seul, **0 enfant visible**, carnet.json toujours 404. |
+| H3 | ✅ confirmée | B6 : carnet.json choisi via le lien (Picker pré-filtré) → lisible, `canEdit` vrai ; B4 : écriture OK. Le Picker fonctionne sur le téléphone. |
+| H4 | ✅ confirmée | A4 : modifier le fichier créé par B → **404**. (A3 n'a pas été enregistré.) |
+| H5 | ✅ confirmée | B7 : `a-2.jpg`, créée par A après le Picker de B, **invisible** pour B. B ne voit que carnet.json et ses propres fichiers. |
+| H6 | ✅ comme prévu | C1 : v3 **ignore** `If-Match` (valeur bidon → 200, pas d'ETag lisible) ; v2 le **respecte** (frais → 200, périmé → **412**). |
+| H7 | ✅ confirmée | C2 : changement distant repéré avant écriture, les deux appareils gardent leurs données. C3 (course réelle, même seconde) : les deux enregistrements présents, 1 réparation faite chez A. |
+| H8 | ✅ confirmée | D1 : écriture de l'autre repérée en ≤ 1 s, ~510 ms par sondage (plus que les 100–300 ms prévus), rien téléchargé. |
+| H9 | ❌ démentie (ou mal mesurée) | D2 : `changes.list` n'a rien rendu. Le sondage de D1 suffit : on s'en passe. |
+| H10 | ⏳ partielle | T1 (chez A) : jeton renouvelé avec `prompt` vide en 6,5 s, ancien jeton encore valide. Reste à savoir si une fenêtre s'est ouverte ; T1 non fait sur le téléphone. |
+
+À noter aussi : B5 montre que B peut **créer** des fichiers dans le dossier de A, mais que l'appli chez A ne pourra jamais les lire (H4). B2 (multi-sélection) n'a pas été enregistré. Il est sans enjeu après H2/H5.
 
 ## Stratégie retenue
 
-_À décider avec Théo après les résultats._
+**B : un petit nombre de fichiers fixes** (proposition, en attente de l'accord de Théo).
+
+1. **Créer le carnet** (une seule fois, par l'un des deux) : l'appli crée le dossier `Le Carnet Commun`, puis dedans `carnet.json` et `photos.json`. Elle les partage elle-même en écriture avec l'autre (A2 l'a prouvé), et affiche un **lien d'invitation** contenant leurs ID.
+2. **Rejoindre le carnet** (une seule fois, par l'autre) : le lien ouvre le Picker **pré-filtré sur ces deux fichiers**. Un toucher sur « Sélectionner », et l'accès est acquis pour de bon.
+3. **Ensuite, plus jamais de nouveau fichier partagé.** Tout ce qui doit être vu des deux vit dans ces deux fichiers :
+   - `carnet.json` : stock, courses, listes, envies, magasins, prix, préférences, et les SVG importés ;
+   - `photos.json` : miniatures 240 px en JPEG/base64, par id d'article, réécrit seulement quand une photo change. S'il grossit trop, on le découpe en quelques fichiers fixes créés d'avance (`photos-1.json`…), jamais à la demande.
+   - Les copies de confort visibles dans Drive (`photos/`, `historique/`) restent possibles, mais l'appli ne les relit jamais.
+4. **Synchro** : local d'abord (IndexedDB), sondage de la `version` de `carnet.json` toutes les 10–30 s (et au retour au premier plan), puis relire → fusionner par enregistrement (le plus récent gagne, tombstones pour les suppressions) → réécrire.
+5. **Écrasements** : écriture conditionnelle via l'**API v2** (`If-Match` → 412, puis on refusionne et on réessaie). La fusion de H7 reste le filet de sécurité si v2 disparaît un jour.
+6. **Si le lien d'invitation se perd** : « Rejoindre » peut aussi ouvrir le Picker non filtré, avec la consigne « choisis carnet.json et photos.json dans le dossier Le Carnet Commun ».
