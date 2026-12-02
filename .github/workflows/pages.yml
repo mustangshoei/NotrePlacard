@@ -23,32 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Pour l'instant : la page de test sous /spike/ et une page d'attente à la racine.
-      # Plus tard, l'appli construite par Vite prendra la racine.
-      - name: Assembler le site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Vérifie (types + tests du cœur), construit l'appli, puis ajoute la page de test Drive sous /spike/.
+      - name: Construire le site
         run: |
-          mkdir -p _site
-          cp -r spike _site/spike
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="fr">
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>Le Carnet Commun</title>
-          <style>body{font:17px/1.5 system-ui,sans-serif;background:#EFE6D4;color:#3A2F25;margin:0;padding:24px 16px}main{max-width:36rem;margin:auto}a{color:#8a5a12}</style>
-          <main>
-            <h1>Le Carnet Commun</h1>
-            <p>L'appli arrive bientôt ici.</p>
-            <p>En attendant : <a href="spike/">la page de test Google Drive</a>.</p>
-          </main>
-          </html>
-          HTML
+          npm ci
+          npm test
+          npm run build
+          cp -r spike dist/spike
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
       - id: deployment
         uses: actions/deploy-pages@v4

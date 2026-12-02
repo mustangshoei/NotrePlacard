@@ -33,7 +33,7 @@ Ambiance : « carnet de maison & épicerie de poche ». Grosses cartes (≥ 72 p
 - **Mobile (< 900 px)** : navigation fixe en bas, 4 onglets + bouton « + » flottant centré surélevé (`grid 1fr 1fr 62px 1fr 1fr`). Feuilles en bas d'écran.
 - **PC (≥ 900 px)** : barre latérale 264 px + grille ; feuilles en modale centrée ; **zoom** de la grille (Mosaïque / Compact / Normal / Grand), mémorisé (`carnet-commun:zoom`).
 - Un seul code, deux mises en page (CSS + classe `body.pc` dans le proto). Ne pas dupliquer la logique.
-- Sélecteur de profil **Lui / Elle** (prénoms modifiables). Pas de bouton « Mode Aperçu » dans la vraie appli : il est remplacé par l'état réel de synchro (voir PROMPT.md).
+- Sélecteur de profil **Lui / Elle** (prénoms modifiables). Pas de bouton « Mode Aperçu » dans la vraie appli : il est remplacé par l'état réel de synchro (voir docs/PROMPT.md).
 
 ## 4. Modèle de données (version 1)
 
@@ -72,7 +72,7 @@ db = {
 - 120 illustrations originales, `viewBox 64`, trait `#3A2F25`, tuile crème `#EFE6D4`. Fichiers dans `assets/illustrations/avec-fond/` et `transparent/`, index dans `assets/illustrations/catalog.json` (`key, nom, rayon, mots, serie`).
 - **Résolution du dessin** d'un article (`artFor`), dans cet ordre : **photo** → **choix manuel** → **mémoire par `nameKey`** (`artPrefs`) → **mot-clé** (regex du catalogue, ordre de priorité du catalogue, voir `reference/`) → **défaut du rayon** → « panier ».
 - Sélecteur de dessin intégré dans la feuille de l'article (recherche, aperçu en direct, « se souvenir pour ce nom »).
-- Ces 120 dessins sont **embarqués dans l'appli** (disponibles hors ligne, zéro dépendance Drive). Le dossier Drive accueille en plus les **dessins ajoutés par les utilisateurs** (voir PROMPT.md).
+- Ces 120 dessins sont **embarqués dans l'appli** (disponibles hors ligne, zéro dépendance Drive). Le dossier Drive accueille en plus les **dessins ajoutés par les utilisateurs** (voir docs/PROMPT.md).
 
 ## 7. Contraintes et conventions de code
 
@@ -88,8 +88,18 @@ db = {
 - Les polices Google échouent en bac à sable : c'est attendu, ne pas conclure à un bug.
 - Avant de dire « terminé » : lancer les tests, ouvrir l'appli, regarder une capture PC et une capture mobile.
 
-## 9. Façon de travailler
+## 9. Où sont les fichiers
+
+- Racine : seulement `CLAUDE.md`, `package.json` / `package-lock.json` (npm) et `tsconfig.json` (éditeur).
+- `src/` : l'appli. `src/index.html` (page d'entrée, racine Vite), `src/core/` (cœur sans DOM), `src/ui/`, `src/art/`.
+- `tests/core/` (Vitest), `tests/e2e/` (Playwright, dont `captures.spec.ts` : comparaison au pixel avec le prototype).
+- `config/` : `vite.config.ts`, `playwright.config.ts`, `tsconfig.core.json` (garde-fou « pas de DOM dans le cœur »).
+- `docs/` : `PROMPT.md` (le cahier des charges), décisions, spike, guide Google, `captures/`.
+- `assets/`, `reference/` (prototype V2), `spike/` (page de test Drive, publiée sous `/spike/`).
+- Commandes : `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run captures`.
+
+## 10. Façon de travailler
 
 - Commits petits, messages en français ou anglais cohérents.
-- Pour toute décision qui change le comportement visible ou les données partagées : **demander à Théo** (voir la liste dans PROMPT.md).
-- Ne jamais supprimer ou écraser des données du Drive de façon destructive sans passer par le mécanisme de corbeille/tombstone décrit dans PROMPT.md.
+- Pour toute décision qui change le comportement visible ou les données partagées : **demander à Théo** (voir la liste dans docs/PROMPT.md).
+- Ne jamais supprimer ou écraser des données du Drive de façon destructive sans passer par le mécanisme de corbeille/tombstone décrit dans docs/PROMPT.md.
