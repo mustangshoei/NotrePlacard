@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galerie des illustrations · Le Carnet Commun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Lora:ital@1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#181715;--card:#24221F;--line:#36332E;--txt:#F4F1EA;--sub:#A8A298;--ocre:#E09F3E;--sage:#6BA392;--terra:#D95D39;--tile:#EFE6D4;--size:150px;
+  --serif:"Fraunces","Lora",Georgia,serif;--sans:"Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:500 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+h1{font:600 clamp(28px,5vw,40px)/1.1 var(--serif)}
+h1 em{color:var(--ocre);font-weight:500}
+.lead{font:italic 16px/1.5 "Lora",Georgia,serif;color:var(--sub);margin:8px 0 22px;max-width:60ch}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:50px}
+.search svg{width:20px;height:20px;stroke:var(--sub);fill:none;stroke-width:2;stroke-linecap:round;flex:none}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--txt);font:inherit;min-height:48px}
+.search input::placeholder{color:#7C766C}
+.size{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.size input{width:130px;accent-color:var(--ocre);min-height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.chip small{font-weight:700;color:var(--sub)}
+.chip[aria-pressed="true"]{background:var(--ocre);border-color:var(--ocre);color:#1A1712}
+.chip[aria-pressed="true"] small{color:#4A3A1A}
+.chip.new{border-style:dashed;border-color:#6B5430;color:#E8C48A}
+.chip.new[aria-pressed="true"]{color:#1A1712}
+.count{font-size:13px;color:var(--sub);margin:6px 0 14px}
+h2.cat{font:600 20px var(--serif);margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2.cat small{font:700 12.5px var(--sans);color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--size),1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:8px;text-align:left;border-radius:16px;padding:8px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:#6B5430;transform:translateY(-2px)}
+.tile .pic{position:relative;aspect-ratio:1;border-radius:12px;background:var(--tile);border:1px solid #4A463F;display:grid;place-items:center;overflow:hidden}
+.tile svg{width:100%;height:100%;display:block}
+.tile .name{font:600 15px/1.2 var(--serif);padding:0 4px 2px}
+.tag{position:absolute;top:6px;left:6px;background:#1A1712;color:#E8C48A;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:800}
+.tag.base{color:var(--sub)}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--sub)}
+.empty button{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;font-weight:700;color:var(--txt)}
+/* fiche */
+.veil{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.veil.open{display:flex}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:20px}
+.sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet h3{font:600 24px/1.15 var(--serif)}
+.sheet .meta{color:var(--sub);font-size:13px;margin-top:4px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.x svg{width:20px;height:20px;stroke:var(--txt);fill:none;stroke-width:2;stroke-linecap:round}
+.big{margin:16px auto;width:min(280px,100%);aspect-ratio:1;border-radius:20px;background:var(--tile);border:1px solid #4A463F;display:grid;place-items:center}
+.big.dark{background:var(--bg)}
+.big svg{width:100%;height:100%}
+.sizes{display:flex;gap:14px;align-items:flex-end;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.sizes figure{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--sub)}
+.sizes .t{border-radius:12px;background:var(--tile);border:1px solid #4A463F;display:grid;place-items:center;overflow:hidden}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13.5px;font-weight:600;color:var(--sub)}
+.opt input{width:20px;height:20px;accent-color:var(--ocre)}
+.words{font-size:12.5px;color:var(--sub);margin:6px 0 14px;word-break:break-word}
+.words code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 180px;min-height:50px;border-radius:14px;font-weight:800;font-size:14.5px;border:1px solid var(--line);padding:0 16px}
+.btn.primary{background:var(--ocre);border-color:var(--ocre);color:#1A1712}
+.note{min-height:22px;margin-top:10px;font-size:13px;font-weight:700;color:var(--sage)}
+textarea.code{display:none;width:100%;margin-top:10px;min-height:120px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace}
+textarea.code.show{display:block}
+@media (max-width:520px){.wrap{padding:20px 14px 60px}.grid{gap:10px}.size{display:none}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Galerie des <em>illustrations</em></h1>
+  <p class="lead">Les petits dessins du Carnet Commun : un objet du quotidien, un trait, quelques aplats chauds. Tous sont originaux et sans marque.</p>
+  <div class="tools">
+    <div class="row">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg><input id="q" type="search" placeholder="Chercher : lait, shampoing, pile…" aria-label="Chercher une illustration" autocomplete="off"></label>
+      <label class="size">Taille<input id="size" type="range" min="104" max="220" step="4" value="150" aria-label="Taille des vignettes"></label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Catégories"></div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="sheet" id="sheet">
+    <header><div><h3 id="vt"></h3><p class="meta" id="vm"></p></div><button class="x" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+    <div class="big" id="big"></div>
+    <div class="sizes" id="sizes"></div>
+    <label class="opt"><input type="checkbox" id="bg" checked>Fond crème, comme dans l'appli</label>
+    <p class="words" id="words"></p>
+    <div class="acts"><button class="btn primary" id="copy">Copier le code SVG</button></div>
+    <p class="note" id="note" aria-live="polite"></p>
+    <textarea class="code" id="code" readonly aria-label="Code SVG"></textarea>
+  </div>
+</div>
+
+<script>
+const O = 'stroke="#3A2F25" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+const bag = (fill,inner) => `<path ${O} fill="${fill}" d="M17 12h30l-2 6 4 36a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3l4-36z"/><path ${O} fill="none" d="M19 18h26"/>${inner}`;
+const win = inner => `<rect ${O} x="21" y="25" width="22" height="24" rx="7" fill="#FFF6DC"/>${inner}`;
+const bottle = (fill,label,cap) => `<rect ${O} x="27" y="7" width="10" height="8" rx="2" fill="${cap}"/><path ${O} fill="${fill}" d="M28 15h8v6c0 4 8 5 8 13v20a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3V34c0-8 8-9 8-13z"/><rect ${O} x="20" y="35" width="24" height="14" fill="${label}"/>`;
+const ART = {
+  coquillettes: bag("#4F7CA8", win('<g fill="none" stroke="#D99B2B" stroke-width="3.4" stroke-linecap="round"><path d="M25 34c0-6 8-6 8 0M33 42c0-6 7-6 7 0M25 45c0-5 6-5 6 0M34 33c1-4 5-4 6-1"/></g>')),
+  tagliatelles: '<g fill="none" stroke-linecap="round"><g stroke="#3A2F25" stroke-width="7"><path d="M14 38c4-24 32-24 36 0M18 44c2-20 26-20 28 0M13 46c10 12 28 12 38 0M22 43c3-12 17-12 20 0"/></g><g stroke="#E9B949" stroke-width="4"><path d="M14 38c4-24 32-24 36 0M18 44c2-20 26-20 28 0M13 46c10 12 28 12 38 0M22 43c3-12 17-12 20 0"/></g></g>',
+  riz: bag("#6E8F5E", win('<g fill="#FFFDF6" stroke="#8A7A55" stroke-width="1"><ellipse cx="27" cy="33" rx="4" ry="1.8" transform="rotate(30 27 33)"/><ellipse cx="36" cy="32" rx="4" ry="1.8" transform="rotate(-25 36 32)"/><ellipse cx="32" cy="39" rx="4" ry="1.8"/><ellipse cx="26" cy="43" rx="4" ry="1.8" transform="rotate(-40 26 43)"/><ellipse cx="37" cy="43" rx="4" ry="1.8" transform="rotate(45 37 43)"/></g>')),
+  tomates: `<path ${O} fill="#C9C4BA" d="M17 14h30v40c0 5-30 5-30 0z"/><path ${O} fill="#C9482F" d="M17 21h30v28c-8 3-22 3-30 0z"/><ellipse ${O} cx="32" cy="14" rx="15" ry="4" fill="#E4E0D8"/><circle ${O} cx="32" cy="36" r="9" fill="#EF7254"/><path ${O} fill="#6E8F5E" d="m32 29-6-3 5-1 1-3 2 3 5 1z"/>`,
+  lait: `<path ${O} fill="#FBF8F0" d="M19 23l6-12h14l6 12v31a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z"/><path ${O} fill="#DCE8F0" d="M19 23h26M25 11l3 12"/><path ${O} fill="#5D93BD" d="M19 34c8-5 16 5 26 0v14c-10 5-18-5-26 0z"/>`,
+  oeufs: `<g ${O}><ellipse cx="22" cy="31" rx="9" ry="12" fill="#D9A877"/><ellipse cx="42" cy="31" rx="9" ry="12" fill="#E7BE91"/><ellipse cx="32" cy="27" rx="9" ry="12" fill="#F1D2AA"/><path fill="#A9A08C" d="M9 37q6 7 12 0 5 7 11 0 6 7 11 0 6 7 12 0l-4 15a3 3 0 0 1-3 2H16a3 3 0 0 1-3-2z"/></g>`,
+  fromage: `<path ${O} fill="#F7D774" d="M8 34 44 15c8 3 12 10 12 19z"/><path ${O} fill="#EDBF47" d="M8 34h48v16H8z"/><path ${O} fill="none" stroke-opacity=".5" d="M52 34v16"/><g fill="#D9A531"><circle cx="19" cy="42" r="3"/><circle cx="34" cy="39" r="2"/><circle cx="43" cy="45" r="2.6"/></g>`,
+  chocolat: `<g transform="rotate(-14 32 32)"><rect ${O} x="18" y="8" width="28" height="48" rx="3" fill="#6B3F2A"/><path stroke="#A56F50" stroke-width="1.6" d="M32 10v22M20 20h24M20 31h24"/><path ${O} fill="#B8433A" d="m17 34 5-3 5 3 5-3 5 3 5-3 5 3v23H17z"/><rect x="22" y="42" width="20" height="7" rx="2" fill="#F4E3BE"/></g>`,
+  farine: bag("#EADFC4", '<g fill="none" stroke="#B8862F" stroke-width="2.2" stroke-linecap="round"><path d="M32 50V27M32 32l-6-5M32 32l6-5M32 39l-6-5M32 39l6-5M32 46l-6-5M32 46l6-5"/></g>'),
+  cafe: bag("#8A5A3C", win('<g fill="#6B3F2A" stroke="#3A2F25" stroke-width="1.3"><ellipse cx="29" cy="34" rx="4.5" ry="6" transform="rotate(35 29 34)"/><ellipse cx="35" cy="42" rx="4.5" ry="6" transform="rotate(-30 35 42)"/><path fill="none" stroke="#E4C29A" d="M27 30c5 3-1 5 4 8M37 38c-5 3 1 5-4 8"/></g>')),
+  jus: bottle("#E5A93A","#F6EBCB","#7A9B52") + '<circle cx="32" cy="42" r="4.5" fill="#C9482F"/><path stroke="#4F6B35" stroke-width="1.8" stroke-linecap="round" d="M32 38l2-2"/>',
+  vaisselle: `<path ${O} fill="#E9E4D8" d="M27 14V9h11l5 3-6 2v4H27z"/><path ${O} fill="#7DBE8B" d="M25 18h14c0 6 7 8 7 17v19a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V35c0-9 7-11 7-17z"/><g ${O} fill="#F4F1EA"><circle cx="30" cy="42" r="6"/><circle cx="39" cy="35" r="3"/><circle cx="38" cy="49" r="2"/></g>`,
+  eponges: `<g ${O}><rect x="12" y="35" width="40" height="13" rx="4" fill="#F2CF55"/><rect x="12" y="45" width="40" height="8" rx="3" fill="#5E8A57"/><g transform="rotate(-10 31 24)"><rect x="14" y="18" width="36" height="11" rx="4" fill="#F2CF55"/><rect x="14" y="13" width="36" height="8" rx="3" fill="#5E8A57"/></g></g><g fill="#C99F2B"><circle cx="22" cy="40" r="1.8"/><circle cx="34" cy="42" r="1.4"/><circle cx="43" cy="39" r="2"/></g>`,
+  beurre: `<path ${O} fill="#F6D978" d="m10 32 12-10h32L42 32z"/><path ${O} fill="#EBC255" d="M42 32 54 22v18L42 50z"/><rect ${O} x="10" y="32" width="32" height="18" fill="#FBE79C"/><path ${O} fill="#5D93BD" d="M18 32h13v18H18z"/><path ${O} fill="#7FAECF" d="m18 32 12-10h13L31 32z"/>`,
+  agrumes: `<circle ${O} cx="24" cy="39" r="15" fill="#EE9230"/><circle ${O} cx="42" cy="35" r="14" fill="#F5A940"/><path ${O} fill="#6E8F5E" d="M42 21c1-8 8-11 13-9-1 7-7 10-13 9z"/><g fill="#C96F18"><circle cx="19" cy="35" r="1.2"/><circle cx="27" cy="46" r="1.2"/><circle cx="46" cy="39" r="1.2"/></g>`,
+  rouleau: `<path ${O} fill="#FBF8F0" d="M14 19v27c0 11 36 11 36 0V19z"/><ellipse ${O} cx="32" cy="19" rx="18" ry="8" fill="#FFFDF8"/><ellipse ${O} cx="32" cy="19" rx="6" ry="2.6" fill="#B79873"/><path fill="none" stroke="#BDB5A4" stroke-width="1.5" stroke-dasharray="2 4" d="M16 37c8 6 24 6 32 0"/>`,
+  conserve: `<path ${O} fill="#C9C4BA" d="M17 14h30v40c0 5-30 5-30 0z"/><path ${O} fill="#D99B4A" d="M17 23h30v24c-8 3-22 3-30 0z"/><ellipse ${O} cx="32" cy="14" rx="15" ry="4" fill="#E4E0D8"/><circle cx="32" cy="36" r="6" fill="#F6EBCB"/>`,
+  bouteille: bottle("#6E9FB5","#F6EBCB","#3F5C6B"),
+  sachet: bag("#B9855A", win("")),
+  panier: `<path ${O} fill="none" d="m20 28 8-14M44 28l-8-14"/><path ${O} fill="#D9A867" d="M10 28h44l-5 25a3 3 0 0 1-3 2H18a3 3 0 0 1-3-2z"/><path ${O} fill="none" d="M23 35v13M32 35v13M41 35v13"/>`
+};
+
+/* ---------- Nouvelles illustrations (dessins originaux, sans marque) ---------- */
+const jar = (lid, fill, label="") => `<rect ${O} x="19" y="8" width="26" height="9" rx="2" fill="${lid}"/><path ${O} fill="#F4EFE3" d="M20 17h24v4c4 2 5 5 5 9v22a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V30c0-4 1-7 5-9z"/><path fill="${fill}" d="M16.500 33h31v19a2.500 2.500 0 0 1-2.500 2.500H19a2.500 2.500 0 0 1-2.500-2.500z"/>${label}<path stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round" fill="none" d="M20 26v18"/>`;
+const NEW = {
+  /* fruits & légumes */
+  pomme: `<path ${O} fill="#D9503A" d="M32 22c-4-6-18-5-18 10 0 13 9 23 16 23 1 0 1.500-.5 2-.5s1 .5 2 .5c7 0 16-10 16-23 0-15-14-16-18-10z"/><path ${O} fill="none" d="M32 22c0-5 1-9 4-12"/><path ${O} fill="#6E8F5E" d="M34 16c3-5 9-6 13-4-2 5-8 7-13 4z"/><path stroke="#F4A08F" stroke-width="2.600" stroke-linecap="round" fill="none" d="M21 33c0-4 2-7 5-8"/>`,
+  banane: `<path ${O} fill="#F4D04A" d="M12 21c2 20 16 32 40 28 3-1 3-5 0-5-17 1-28-8-30-24 0-3-10-2-10 1z"/><path ${O} fill="#7A5A32" d="M10 21l1-8 8 1-1 8z"/><path stroke="#C9A62E" stroke-width="1.700" stroke-linecap="round" fill="none" d="M20 28c4 10 14 16 28 16"/><path ${O} fill="#7A5A32" d="M50 45h4l-1 3-3 1z"/>`,
+  carotte: `<g transform="rotate(32 32 32)"><path ${O} fill="#6E8F5E" d="M32 17c-6-2-9-8-7-12 5 1 7 6 7 12zM32 17c0-6 2-11 7-12 2 4-1 10-7 12z"/><path ${O} fill="#E9822F" d="M23 19c0-5 18-5 18 0 0 9-5 28-9 40-4-12-9-31-9-40z"/><path stroke="#B85F1B" stroke-width="1.800" stroke-linecap="round" fill="none" d="M26 27h6M33 36h6M28 44h5"/></g>`,
+  patate: `<path ${O} fill="#C79A63" d="M9 34c0-12 14-18 26-16 14 2 21 10 19 20-2 11-15 14-27 12-10-2-18-5-18-16z"/><g fill="#8F6A3C"><circle cx="23" cy="30" r="1.700"/><circle cx="38" cy="26" r="1.700"/><circle cx="46" cy="37" r="1.700"/><circle cx="29" cy="43" r="1.700"/><circle cx="17" cy="38" r="1.300"/><circle cx="35" cy="36" r="1.300"/></g><path stroke="#DDB887" stroke-width="2.400" stroke-linecap="round" fill="none" d="M16 28c3-5 8-7 12-8"/>`,
+  oignon: `<path ${O} fill="#E0A04C" d="M32 14c4 6 18 8 18 26 0 10-8 15-18 15S14 50 14 40c0-18 14-20 18-26z"/><path stroke="#B87A2B" stroke-width="1.600" fill="none" d="M32 16c-8 8-10 24-3 38M32 16c8 8 10 24 3 38"/><path ${O} fill="#E0A04C" d="M29 15l3-8 3 8z"/><path stroke="#8A5A2B" stroke-width="1.800" stroke-linecap="round" fill="none" d="M28 55l4 3 4-3"/>`,
+  ail: `<path ${O} fill="#FBF3E4" d="M32 12c3 5 16 9 16 25 0 10-7 17-16 17S16 47 16 37c0-16 13-20 16-25z"/><path stroke="#C9A98A" stroke-width="1.600" fill="none" d="M32 14c-8 10-8 30 0 40M32 14c8 10 8 30 0 40M32 14c-3 12-3 28 0 40"/><path ${O} fill="#FBF3E4" d="M30 13l2-6 2 6z"/><path stroke="#8A7A55" stroke-width="1.800" stroke-linecap="round" fill="none" d="M29 55l3 3 3-3"/>`,
+  salade: `<path ${O} fill="#7FB05C" d="M32 10c-9 0-19 6-19 19 0 13 9 25 19 25s19-12 19-25c0-13-10-19-19-19z"/><path ${O} fill="#A5CB6E" d="M32 19c-7 0-13 4-13 13s5 17 13 17 13-8 13-17-6-13-13-13z"/><path stroke="#5E8A3E" stroke-width="1.700" stroke-linecap="round" fill="none" d="M32 26v22M32 34l-6-4M32 39l6-4M32 44l-5-3"/>`,
+  courgette: `<g transform="rotate(-38 32 32)"><rect ${O} x="22" y="9" width="20" height="50" rx="10" fill="#5E9A4A"/><path stroke="#8CC06D" stroke-width="1.700" stroke-linecap="round" fill="none" d="M28 17v36M36 17v36"/><path ${O} fill="#4A7A3A" d="M27 10l2-6h6l2 6z"/></g>`,
+  poivron: `<path ${O} fill="#D9503A" d="M19 24c-5 5-7 15-4 24 3 7 8 9 12 7 2-1 3-1 5 0 4 2 9 0 12-7 3-9 1-19-4-24-3 2-6 0-9 0s-8 2-12 0z"/><path stroke="#A8341F" stroke-width="1.700" stroke-linecap="round" fill="none" d="M27 26c-3 8-3 18 1 26M37 26c3 8 3 18-1 26"/><path ${O} fill="#5E8A3E" d="M29 24l2-12h6l-1 12z"/><path stroke="#F4A08F" stroke-width="2.400" stroke-linecap="round" fill="none" d="M20 32c-1 4-1 8 0 11"/>`,
+  champignon: `<path ${O} fill="#F4EBDC" d="M24 34h16l-2 16c0 5-12 5-12 0z"/><path ${O} fill="#C9936A" d="M9 33c0-13 10-21 23-21s23 8 23 21c0 3-5 4-23 4S9 36 9 33z"/><g fill="#EAC9A6"><circle cx="21" cy="26" r="2.600"/><circle cx="34" cy="19" r="2.600"/><circle cx="44" cy="28" r="2.200"/><circle cx="30" cy="30" r="1.800"/></g>`,
+  citron: `<path ${O} fill="#F4D84A" d="M6 34c0-4 5-6 9-6 4-9 11-14 18-14s14 5 18 14c4 0 9 2 9 6s-5 6-9 6c-4 9-11 14-18 14s-14-5-18-14c-4 0-9-2-9-6z"/><path stroke="#FBF0A8" stroke-width="2.600" stroke-linecap="round" fill="none" d="M20 30c3-6 8-9 13-10"/><g fill="#D9B82E"><circle cx="40" cy="42" r="1.100"/><circle cx="30" cy="46" r="1.100"/><circle cx="46" cy="34" r="1.100"/></g><path ${O} fill="#6E8F5E" d="M34 15c2-5 8-7 13-5-2 5-8 7-13 5z"/>`,
+  fraise: `<path ${O} fill="#D9433A" d="M13 24c0-6 10-8 19-8s19 2 19 8c0 12-9 33-19 33S13 36 13 24z"/><g fill="#F6E2A0"><ellipse cx="23" cy="28" rx="1.200" ry="1.900"/><ellipse cx="32" cy="26" rx="1.200" ry="1.900"/><ellipse cx="41" cy="28" rx="1.200" ry="1.900"/><ellipse cx="27" cy="36" rx="1.200" ry="1.900"/><ellipse cx="37" cy="36" rx="1.200" ry="1.900"/><ellipse cx="32" cy="44" rx="1.200" ry="1.900"/><ellipse cx="20" cy="35" rx="1.200" ry="1.900"/><ellipse cx="44" cy="35" rx="1.200" ry="1.900"/></g><path ${O} fill="#5E8A3E" d="M19 20l7-7 6 3 6-3 7 7-7 3-6-2-6 2z"/>`,
+  raisin: `<g ${O} fill="#7A4F8E"><circle cx="20" cy="25" r="6.500"/><circle cx="32" cy="25" r="6.500"/><circle cx="44" cy="25" r="6.500"/><circle cx="26" cy="35" r="6.500"/><circle cx="38" cy="35" r="6.500"/><circle cx="32" cy="45" r="6.500"/></g><g fill="#B997CC"><circle cx="18" cy="23" r="1.800"/><circle cx="30" cy="23" r="1.800"/><circle cx="42" cy="23" r="1.800"/><circle cx="24" cy="33" r="1.800"/><circle cx="36" cy="33" r="1.800"/><circle cx="30" cy="43" r="1.800"/></g><path ${O} fill="none" d="M32 19v-9"/><path ${O} fill="#6E8F5E" d="M33 12c2-5 9-6 14-3-2 5-9 6-14 3z"/>`,
+  avocat: `<path ${O} fill="#4F7A3C" d="M32 7c-8 0-10 10-14 18-4 8-5 12-5 18 0 9 8 15 19 15s19-6 19-15c0-6-1-10-5-18-4-8-6-18-14-18z"/><path fill="#D9E58F" d="M32 13c-6 0-8 8-11 14-3 6-4 9-4 14 0 7 6 12 15 12s15-5 15-12c0-5-1-8-4-14-3-6-5-14-11-14z"/><circle ${O} cx="32" cy="41" r="8.500" fill="#8A5A3C"/><path stroke="#B58361" stroke-width="2.400" stroke-linecap="round" fill="none" d="M28 38c1-2 3-3 5-3"/>`,
+  brocoli: `<path ${O} fill="#A9C98A" d="M25 38h14l5 19H20z"/><g ${O} fill="#5E9A4A"><circle cx="19" cy="31" r="9"/><circle cx="45" cy="31" r="9"/><circle cx="32" cy="22" r="11"/><circle cx="32" cy="35" r="9"/></g><g fill="#8CC06D"><circle cx="29" cy="19" r="2.200"/><circle cx="17" cy="29" r="2"/><circle cx="43" cy="29" r="2"/><circle cx="31" cy="33" r="2"/></g>`,
+  /* frais */
+  yaourt: `<path ${O} fill="#F4F1EA" d="M16 20h32l-4 34a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z"/><path ${O} fill="#E57F9B" d="M17.500 30h29l-1.500 13H19z"/><circle cx="32" cy="36.500" r="4" fill="#FBE3EA"/><rect ${O} x="14" y="13" width="36" height="8" rx="2.500" fill="#D9D4C8"/>`,
+  jambon: `<path ${O} fill="#FBE3D8" d="M8 30c3-10 14-15 26-13 13 2 22 9 22 19 0 11-11 16-25 14-15-2-27-5-23-20z"/><path fill="#F0A9A0" d="M14 31c3-7 11-10 20-9 10 1 17 6 17 14 0 8-9 12-20 10-12-2-21-4-17-15z"/><path stroke="#D98076" stroke-width="1.700" stroke-linecap="round" fill="none" d="M21 29c4-3 9-3 13 0M29 38c4-2 9-1 13 2"/>`,
+  poulet: `<g transform="rotate(-40 32 32)"><rect ${O} x="29" y="36" width="6" height="20" rx="3" fill="#FBF3E4"/><circle ${O} cx="28.500" cy="57" r="4" fill="#FBF3E4"/><circle ${O} cx="35.500" cy="57" r="4" fill="#FBF3E4"/><ellipse ${O} cx="32" cy="22" rx="14" ry="18" fill="#D9893F"/><path stroke="#F2B66C" stroke-width="2.600" stroke-linecap="round" fill="none" d="M24 14c3-4 9-5 13-2"/></g>`,
+  poisson: `<path ${O} fill="#7FA6C9" d="M5 32c7-11 20-15 33-9 4 2 7 5 9 9-2 4-5 7-9 9-13 6-26 2-33-9z"/><path ${O} fill="#7FA6C9" d="M47 32l12-10v20z"/><path fill="#DCE8F0" d="M10 35c8 7 20 8 29 3-3 4-6 6-10 7-8 2-15-1-19-10z"/><path ${O} fill="#5D86AB" d="M26 21c3-4 8-5 12-3-2 3-6 5-12 3z"/><circle cx="16" cy="29" r="2.200" fill="#3A2F25"/><path stroke="#5D86AB" stroke-width="1.500" stroke-linecap="round" fill="none" d="M26 28c2 3 2 6 0 9M32 28c2 3 2 6 0 9"/>`,
+  baguette: `<g transform="rotate(-38 32 32)"><rect ${O} x="22" y="3" width="20" height="58" rx="10" fill="#D9A55A"/><path stroke="#F2D08E" stroke-width="3.200" stroke-linecap="round" fill="none" d="M26 14l12 6M26 26l12 6M26 38l12 6M26 50l12 5"/></g>`,
+  /* surgelés */
+  glace: `<path ${O} fill="#E0A85A" d="M21 33h22L32 59z"/><path stroke="#B8862F" stroke-width="1.500" stroke-linecap="round" fill="none" d="M25 38l7 14M39 38l-7 14M23 34h18"/><circle ${O} cx="32" cy="26" r="11.500" fill="#F4A9C0"/><circle ${O} cx="32" cy="15" r="9" fill="#FBF3E4"/><circle ${O} cx="32" cy="5.500" r="3.500" fill="#C9482F"/>`,
+  pizza: `<circle ${O} cx="32" cy="32" r="25" fill="#E0A85A"/><circle ${O} cx="32" cy="32" r="20" fill="#F2C94C"/><g ${O} fill="#C9482F"><circle cx="25" cy="25" r="4.800"/><circle cx="40" cy="29" r="4.800"/><circle cx="29" cy="40" r="4.800"/><circle cx="43" cy="42" r="3.500"/></g><g fill="#5E8A3E"><ellipse cx="34" cy="21" rx="3" ry="1.600" transform="rotate(30 34 21)"/><ellipse cx="20" cy="36" rx="3" ry="1.600" transform="rotate(-30 20 36)"/><ellipse cx="38" cy="38" rx="3" ry="1.600"/></g><path stroke="#B8862F" stroke-width="1.400" stroke-linecap="round" fill="none" d="M32 12v40M12 32h40"/>`,
+  petitspois: bag("#5FA3CC", win('<g fill="#6E9F4A" stroke="#3A2F25" stroke-width="1.200"><circle cx="28" cy="34" r="3.400"/><circle cx="35" cy="33" r="3.400"/><circle cx="31.500" cy="40" r="3.400"/><circle cx="38.500" cy="41" r="3.400"/><circle cx="26" cy="43" r="3.400"/></g>')),
+  /* boissons */
+  eau: `<rect ${O} x="27" y="6" width="10" height="8" rx="2" fill="#5D93BD"/><path ${O} fill="#E4F1F8" d="M28 14h8v5c0 3 8 5 8 12v23a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3V31c0-7 8-9 8-12z"/><path fill="#8DC0DF" d="M20.900 40c4-3 8 3 11.100 0s8 3 11.100 0v14a2 2 0 0 1-2 2H22.900a2 2 0 0 1-2-2z"/><path stroke="#5D93BD" stroke-width="1.600" stroke-linecap="round" fill="none" d="M28 22h8M26 27h12"/>`,
+  vin: `<path ${O} fill="#4A2E3A" d="M28 7h8v14c0 4 8 6 8 14v21a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3V35c0-8 8-10 8-14z"/><rect ${O} x="27" y="4" width="10" height="9" rx="1.500" fill="#B8433A"/><rect ${O} x="20" y="38" width="24" height="15" fill="#F6EBCB"/><circle cx="32" cy="45.500" r="3.800" fill="none" stroke="#B8433A" stroke-width="1.800"/><path stroke="#8A5A6C" stroke-width="2.200" stroke-linecap="round" fill="none" d="M24 30v-4"/>`,
+  biere: `<path ${O} fill="#9A5A22" d="M28 14h8v14c0 4 7 5 7 12v15a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V40c0-7 7-8 7-12z"/><path ${O} fill="#D9B24A" d="M26 9h12l-1 6H27z"/><rect ${O} x="21" y="40" width="22" height="13" fill="#F6EBCB"/><path fill="#9A5A22" d="M26 46.500c2-3 4-3 6 0s4 3 6 0v2c-2 3-4 3-6 0s-4-3-6 0z"/>`,
+  canette: `<path ${O} fill="#C9482F" d="M20 13h24l2 4v32l-2 4H20l-2-4V17z"/><rect x="18.500" y="27" width="27" height="13" fill="#F6EBCB"/><circle cx="32" cy="33.500" r="3.800" fill="#C9482F"/><ellipse ${O} cx="32" cy="13" rx="12" ry="3" fill="#E4E0D8"/><path ${O} fill="none" d="M28 12.500h8"/><path stroke="#F4A08F" stroke-width="2.200" stroke-linecap="round" fill="none" d="M22 20v5M22 44v4"/>`,
+  tisane: `<path ${O} fill="none" d="M30 27c0-8 4-12 9-14"/><rect ${O} x="36" y="7" width="10" height="10" fill="#7FB05C" transform="rotate(12 41 12)"/><path ${O} fill="#FBF8F0" d="M12 27h36v11c0 10-6 16-18 16s-18-6-18-16z"/><path ${O} fill="none" d="M48 30h3a5.500 5.500 0 0 1 0 12h-5"/><ellipse ${O} cx="30" cy="27" rx="18" ry="4" fill="#B5733A"/><ellipse ${O} cx="30" cy="57" rx="21" ry="3.500" fill="#D9D4C8"/>`,
+  /* épicerie */
+  huile: bottle("#B9C24A","#F6EBCB","#4F6B35") + '<path d="M32 37.500c-3.500 4-3.500 6.500 0 8 3.500-1.500 3.500-4 0-8z" fill="#6E8F2F"/>',
+  sel: `<path ${O} fill="#FBF8F0" d="M20 24h24l3 28a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3z"/><path ${O} fill="#D9D4C8" d="M20 24c0-9 3-13 12-13s12 4 12 13z"/><g fill="#8A7A55"><circle cx="28" cy="17" r="1.300"/><circle cx="32" cy="15" r="1.300"/><circle cx="36" cy="17" r="1.300"/><circle cx="32" cy="19.500" r="1.300"/></g><rect x="18" y="33" width="28" height="13" fill="#5D93BD"/><path stroke="#F6EBCB" stroke-width="2.200" stroke-linecap="round" fill="none" d="M23 39.500c3-3 6 3 9 0s6 3 9 0"/>`,
+  lentilles: jar("#B8862F","#B8703A",'<g fill="#8F4F22"><circle cx="23" cy="39" r="1.800"/><circle cx="31" cy="42" r="1.800"/><circle cx="39" cy="38" r="1.800"/><circle cx="28" cy="48" r="1.800"/><circle cx="37" cy="49" r="1.800"/><circle cx="43" cy="44" r="1.800"/></g>'),
+  chips: bag("#D9503A", '<ellipse cx="32" cy="36" rx="10" ry="8" fill="#F2C94C" stroke="#3A2F25" stroke-width="1.700"/><path stroke="#C9822F" stroke-width="1.700" stroke-linecap="round" fill="none" d="M25 36c3-3 5 3 8 0s4-1 6 0"/>'),
+  cereales: `<rect ${O} x="14" y="7" width="36" height="50" rx="3" fill="#E5A93A"/><circle cx="32" cy="27" r="11" fill="#FBF3E4" stroke="#3A2F25" stroke-width="1.700"/><g fill="none" stroke="#C9822F" stroke-width="2.600"><circle cx="27" cy="25" r="2.600"/><circle cx="36" cy="24" r="2.600"/><circle cx="31" cy="32" r="2.600"/><circle cx="38" cy="31" r="2"/></g><rect x="14.900" y="44" width="34.200" height="9" fill="#B8433A"/>`,
+  ketchup: `<path ${O} fill="#F4F1EA" d="M30 4h4l1.500 7h-7z"/><path ${O} fill="#F4F1EA" d="M27 11h10l1 8H26z"/><path ${O} fill="#C9482F" d="M26 19h12l5 6v29a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V25z"/><rect x="21" y="33" width="22" height="13" fill="#F6EBCB"/><path fill="#C9482F" d="M32 35c3 3 3 5 0 8-3-3-3-5 0-8z"/><path stroke="#F4A08F" stroke-width="2.200" stroke-linecap="round" fill="none" d="M24 28v3"/>`,
+  /* sucré */
+  sucre: bag("#6FA3D9", win('<g fill="#FFFFFF" stroke="#8A7A55" stroke-width="1.300"><rect x="24" y="40" width="8" height="8" rx="1.500"/><rect x="32" y="40" width="8" height="8" rx="1.500"/><rect x="28" y="32" width="8" height="8" rx="1.500"/></g>')),
+  biscuit: `<circle ${O} cx="32" cy="32" r="23" fill="#D9A55A"/><g fill="#6B3F2A"><circle cx="23" cy="25" r="3.800"/><circle cx="37" cy="20" r="3.300"/><circle cx="42" cy="34" r="3.800"/><circle cx="28" cy="38" r="3.300"/><circle cx="21" cy="42" r="2.400"/><circle cx="36" cy="46" r="2.400"/></g><path stroke="#F2D08E" stroke-width="2.200" stroke-linecap="round" fill="none" d="M14 28c1-5 4-9 8-12"/>`,
+  bonbons: `<path ${O} fill="#F4A9C0" d="M19 32l-11-9v18zM45 32l11-9v18z"/><ellipse ${O} cx="32" cy="32" rx="15" ry="12" fill="#E57F9B"/><path stroke="#FBE3EA" stroke-width="3.200" stroke-linecap="round" fill="none" d="M25 23c-3 6-3 12 0 18M34 21c-3 7-3 15 0 22"/>`,
+  confiture: jar("#D9503A","#B8433A",'<rect x="20" y="37" width="24" height="13" rx="2" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><circle cx="32" cy="43.500" r="3.500" fill="#D9503A"/>'),
+  miel: jar("#8A5A3C","#E9A93A",'<path d="M32 36.500l6 3.500v7l-6 3.500-6-3.500v-7z" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500" stroke-linejoin="round"/>'),
+  tartiner: jar("#F4F1EA","#6B3F2A",'<rect x="20" y="37" width="24" height="13" rx="2" fill="#E9D3B0" stroke="#3A2F25" stroke-width="1.500"/><path d="M24 44c3-4 5 3 8 0s5-2 8 0" fill="none" stroke="#6B3F2A" stroke-width="2.400" stroke-linecap="round"/>'),
+  /* hygiène */
+  brosseadents: `<g transform="rotate(-40 32 32)"><path ${O} fill="#5D93BD" d="M28 22h8l2 34a6 6 0 0 1-12 0z"/><path stroke="#9CC1DE" stroke-width="2.200" stroke-linecap="round" fill="none" d="M30 28v20"/><rect ${O} x="25" y="9" width="14" height="15" rx="3" fill="#F6EBCB"/><rect ${O} x="24" y="3" width="16" height="8" rx="2" fill="#E57F9B"/><path stroke="#FBE3EA" stroke-width="1.500" stroke-linecap="round" fill="none" d="M28 4.500v5M32 4.500v5M36 4.500v5"/></g>`,
+  dentifrice: `<g transform="rotate(-28 32 32)"><path ${O} fill="#F4F1EA" d="M20 6h24v6H20z"/><path ${O} fill="#F4F1EA" d="M20 12h24l-3 36H23z"/><path fill="#4F9BB8" d="M22.200 29h19.600l-.7 8H22.900z"/><path ${O} fill="#F4F1EA" d="M23 48h18l-2 5H25z"/><rect ${O} x="26" y="53" width="12" height="8" rx="1.500" fill="#E57F9B"/></g>`,
+  shampoing: `<path ${O} fill="#F4F1EA" d="M29 18v-8h13v5h-9v3z"/><rect ${O} x="28" y="17" width="9" height="7" fill="#F4F1EA"/><path ${O} fill="#9B79B5" d="M22 24h20a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3V27a3 3 0 0 1 3-3z"/><rect x="22" y="34" width="20" height="14" rx="2" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><path d="M32 37c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#9B79B5"/>`,
+  geldouche: `<path ${O} fill="#6BB8A0" d="M18 8h28l-2 37c0 2-4 4-12 4s-12-2-12-4z"/><rect ${O} x="22" y="49" width="20" height="9" rx="2" fill="#F4F1EA"/><circle cx="32" cy="26" r="8" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><path d="M32 21c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#6BB8A0"/><path stroke="#A9DCCB" stroke-width="2.200" stroke-linecap="round" fill="none" d="M22 14v22"/>`,
+  savon: `<g transform="rotate(-14 32 36)"><rect ${O} x="9" y="26" width="46" height="24" rx="8" fill="#F2B8C6"/><path stroke="#FBE3EA" stroke-width="3.200" stroke-linecap="round" fill="none" d="M16 33h12"/></g><circle ${O} cx="44" cy="15" r="6" fill="#EAF4FA"/><circle ${O} cx="53" cy="23" r="3.500" fill="#EAF4FA"/><circle ${O} cx="33" cy="12" r="3" fill="#EAF4FA"/>`,
+  deodorant: `<rect ${O} x="21" y="24" width="22" height="33" rx="4" fill="#5D93BD"/><rect ${O} x="20" y="8" width="24" height="17" rx="4" fill="#F4F1EA"/><path stroke="#F6EBCB" stroke-width="2.400" stroke-linecap="round" fill="none" d="M24 41c3-3 5 3 8 0s5 3 8 0"/><path stroke="#9CC1DE" stroke-width="2.200" stroke-linecap="round" fill="none" d="M25 29v6"/>`,
+  mouchoirs: `<rect ${O} x="10" y="28" width="44" height="28" rx="4" fill="#7FB4D6"/><path ${O} fill="#FFFDF6" d="M24 29c-2-8 3-16 9-17 6 0 4 7 7 9 3 2 5 3 1 8z"/><ellipse ${O} cx="32" cy="29" rx="15" ry="3.800" fill="#3A5A7A"/><path stroke="#CFE6F2" stroke-width="2.200" stroke-linecap="round" fill="none" d="M16 44h32M16 49h14"/>`,
+  coton: `<circle ${O} cx="25" cy="38" r="16" fill="#FBF8F0"/><circle ${O} cx="40" cy="27" r="16" fill="#FFFDF6"/><circle cx="40" cy="27" r="11" fill="none" stroke="#D9D4C8" stroke-width="1.500" stroke-dasharray="2.500 3"/>`,
+  rasoir: `<g transform="rotate(-28 32 32)"><rect ${O} x="28" y="20" width="8" height="40" rx="4" fill="#5E8A57"/><rect ${O} x="19" y="7" width="26" height="14" rx="4" fill="#E4E0D8"/><path stroke="#8A8A8A" stroke-width="1.600" stroke-linecap="round" fill="none" d="M24 12h16M24 16h16"/></g>`,
+  creme: `<path ${O} fill="#E57F9B" d="M14 23h36l-2 28a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z"/><circle cx="32" cy="38" r="7" fill="#FBE3EA" stroke="#3A2F25" stroke-width="1.500"/><circle cx="32" cy="38" r="2" fill="#E57F9B"/><rect ${O} x="12" y="14" width="40" height="10" rx="3" fill="#F4F1EA"/>`,
+  brossecheveux: `<g transform="rotate(-32 32 32)"><rect ${O} x="28" y="34" width="8" height="26" rx="4" fill="#8A5A3C"/><ellipse ${O} cx="32" cy="22" rx="15" ry="19" fill="#E9A8B5"/><g fill="#FBE3EA"><circle cx="26" cy="14" r="1.800"/><circle cx="32" cy="12" r="1.800"/><circle cx="38" cy="14" r="1.800"/><circle cx="24" cy="21" r="1.800"/><circle cx="32" cy="19" r="1.800"/><circle cx="40" cy="21" r="1.800"/><circle cx="27" cy="28" r="1.800"/><circle cx="35" cy="28" r="1.800"/></g></g>`,
+  /* maison */
+  lessive: `<path ${O} fill="#4F7CA8" d="M15 22h26l7 7v26a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z"/><path ${O} fill="none" d="M20 22v-6a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6"/><rect ${O} x="38" y="12" width="10" height="9" rx="2" fill="#F4F1EA"/><rect x="15" y="36" width="33" height="14" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><circle cx="28" cy="43" r="4" fill="#9CC1DE"/><circle cx="37" cy="41" r="2.500" fill="#9CC1DE"/>`,
+  sacs: `<path ${O} fill="#3B4650" d="M24 22c-8 4-12 14-10 26 1 6 8 9 18 9s17-3 18-9c2-12-2-22-10-26z"/><path ${O} fill="#3B4650" d="M26 22l-5-11 9 5 2-8 2 8 9-5-5 11z"/><path fill="none" stroke="#C9482F" stroke-width="3" stroke-linecap="round" d="M26 23h12"/><path stroke="#7B8A99" stroke-width="2.400" stroke-linecap="round" fill="none" d="M20 36c-1 4-1 8 0 11"/>`,
+  spray: `<path ${O} fill="#7DBE8B" d="M18 29h22a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V32a3 3 0 0 1 3-3z"/><path ${O} fill="#F4F1EA" d="M24 29v-9h8v9z"/><path ${O} fill="#E4E0D8" d="M20 11h22l5 6h-9l-3 3H22z"/><path ${O} fill="none" d="M35 20l5 9"/><rect x="21" y="38" width="19" height="12" rx="2" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><g fill="#8DB9D6"><circle cx="53" cy="14" r="2"/><circle cx="56" cy="20" r="1.600"/><circle cx="51" cy="21" r="1.400"/></g>`,
+  alu: `<rect ${O} x="14" y="22" width="44" height="22" rx="3" fill="#C9C4BA"/><ellipse ${O} cx="14" cy="33" rx="5" ry="11" fill="#E4E0D8"/><ellipse cx="14" cy="33" rx="1.800" ry="4" fill="#B79873"/><path stroke="#F4F1EA" stroke-width="2.600" stroke-linecap="round" fill="none" d="M24 27h26"/><rect ${O} x="22" y="38" width="30" height="6" fill="#5D93BD"/>`,
+  ampoule: `<path ${O} fill="#F6E27A" d="M32 6c-10 0-17 7-17 16 0 6 3 10 7 14 2 2 3 4 3 7h14c0-3 1-5 3-7 4-4 7-8 7-14 0-9-7-16-17-16z"/><rect ${O} x="25" y="43" width="14" height="6" rx="1" fill="#C9C4BA"/><path ${O} fill="#8A8A8A" d="M26 49h12l-2 7h-8z"/><path stroke="#C9822F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M27 36l2-9 3 5 3-5 2 9"/><path stroke="#FFF6C0" stroke-width="2.600" stroke-linecap="round" fill="none" d="M21 18c1-4 3-6 6-7"/>`,
+  pile: `<rect ${O} x="22" y="13" width="20" height="44" rx="3" fill="#E5A93A"/><rect ${O} x="27.500" y="7" width="9" height="7" rx="1.500" fill="#C9C4BA"/><rect x="22.900" y="24" width="18.200" height="14" fill="#3A2F25"/><path stroke="#F6EBCB" stroke-width="2.200" stroke-linecap="round" fill="none" d="M32 27v8M28 31h8"/>`,
+  bougie: `<rect ${O} x="21" y="29" width="22" height="28" rx="3" fill="#F6EBCB"/><path ${O} fill="#FFFDF6" d="M21 32c0-3 22-3 22 0v2c-3 5-6 1-8 4-3 3-5-2-8 1-3 2-6-2-6-4z"/><path ${O} fill="none" d="M32 29v-6"/><path ${O} fill="#F2A63A" d="M32 6c5 6 6 10 4 13-1 3-7 3-8 0-2-3-1-7 4-13z"/><path fill="#FBE27A" d="M32 13c2 3 3 5 2 7-1 1-3 1-4 0-1-2 0-4 2-7z"/>`,
+  /* divers */
+  croquettes: bag("#B8703A", '<g fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.200"><ellipse cx="32" cy="42" rx="7" ry="6"/><circle cx="23" cy="33" r="3"/><circle cx="29.500" cy="28" r="3"/><circle cx="36.500" cy="28" r="3"/><circle cx="43" cy="33" r="3"/></g>'),
+  pansement: `<g transform="rotate(-30 32 32)"><rect ${O} x="5" y="22" width="54" height="20" rx="10" fill="#E9B98A"/><rect ${O} x="21" y="22" width="22" height="20" fill="#F6EBCB"/><g fill="#C99466"><circle cx="12" cy="29" r="1.200"/><circle cx="12" cy="35" r="1.200"/><circle cx="17" cy="32" r="1.200"/><circle cx="52" cy="29" r="1.200"/><circle cx="52" cy="35" r="1.200"/><circle cx="47" cy="32" r="1.200"/></g></g>`,
+  plante: `<path ${O} fill="#6E8F5E" d="M32 38c-8-2-12-10-10-18 7 1 12 8 10 18zM32 38c-2-10 2-18 10-22 3 8-1 18-10 22z"/><path ${O} fill="none" d="M32 38V26"/><path ${O} fill="#C9703A" d="M17 38h30l-4 17a3 3 0 0 1-3 2H24a3 3 0 0 1-3-2z"/><path ${O} fill="#B8602B" d="M15 34h34v5H15z"/>`
+};
+
+/* ---------- Deuxième série d'illustrations ---------- */
+const SK = 'stroke="#3A2F25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"';
+const NEW2 = {
+  /* frais */
+  lardons: `<path ${O} fill="#F4F1EA" d="M7 22h50v31a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z"/><g ${SK}><rect x="12" y="27" width="40" height="7" rx="3.500" fill="#E8918A"/><rect x="12" y="36" width="40" height="7" rx="3.500" fill="#E8918A"/><rect x="12" y="45" width="40" height="7" rx="3.500" fill="#E8918A"/></g><path stroke="#FBE3D8" stroke-width="2" stroke-linecap="round" fill="none" d="M18 30.500h14M24 39.500h18M16 48.500h12"/><path ${O} fill="#7FB4D6" d="M7 22h50v5H7z"/>`,
+  steak: `<ellipse ${O} cx="32" cy="38" rx="27" ry="16" fill="#F4F1EA"/><ellipse ${O} cx="32" cy="34" rx="19" ry="12.500" fill="#C9483F"/><g fill="#9E2F2B"><circle cx="24" cy="31" r="1.500"/><circle cx="34" cy="28" r="1.500"/><circle cx="40" cy="36" r="1.500"/><circle cx="29" cy="39" r="1.500"/></g><path stroke="#F2A29B" stroke-width="2" stroke-linecap="round" fill="none" d="M22 36c3-2 6-2 9 0M33 33c3-2 6-1 8 1"/>`,
+  saucisses: `<g transform="rotate(-18 32 32)"><rect ${O} x="7" y="10" width="48" height="13" rx="6.500" fill="#D98A5A"/><rect ${O} x="9" y="26" width="48" height="13" rx="6.500" fill="#E09A6A"/><rect ${O} x="7" y="42" width="48" height="13" rx="6.500" fill="#D98A5A"/><path stroke="#F2C09A" stroke-width="2.200" stroke-linecap="round" fill="none" d="M14 14h20M16 30h22M14 46h18"/></g>`,
+  cremefraiche: `<path ${O} fill="#FBF8F0" d="M15 22h34l-3 31a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z"/><rect ${O} x="13" y="14" width="38" height="9" rx="3" fill="#5D93BD"/><path stroke="#5D93BD" stroke-width="2.600" stroke-linecap="round" fill="none" d="M23 46c0-9 18-9 18 0M27 46c0-4 10-4 10 0"/><path stroke="#E4E0D8" stroke-width="2.200" stroke-linecap="round" fill="none" d="M20 30v14"/>`,
+  laitvegetal: `<path ${O} fill="#F1F5E4" d="M19 23l6-12h14l6 12v31a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3z"/><path ${O} fill="#DCE8C8" d="M19 23h26M25 11l3 12"/><path ${O} fill="#6E8F5E" d="M24 51c0-10 6-15 17-15 0 10-6 15-17 15z"/><path stroke="#F1F5E4" stroke-width="1.700" stroke-linecap="round" fill="none" d="M27 48l9-8"/>`,
+  croissant: `<g ${O} fill="#E0A04C"><ellipse cx="11" cy="41" rx="6" ry="9.500" transform="rotate(-62 11 41)"/><ellipse cx="53" cy="41" rx="6" ry="9.500" transform="rotate(62 53 41)"/><ellipse cx="20" cy="34" rx="8.500" ry="13" transform="rotate(-38 20 34)"/><ellipse cx="44" cy="34" rx="8.500" ry="13" transform="rotate(38 44 34)"/><ellipse cx="32" cy="30" rx="11" ry="15"/></g><path stroke="#F2D08E" stroke-width="2.400" stroke-linecap="round" fill="none" d="M27 20c-1 4-1 8 0 12M38 20c1 4 1 8 0 12M14 28c-2 3-3 6-3 9M50 28c2 3 3 6 3 9"/>`,
+  painmie: `<path ${O} fill="#C9822F" d="M14 24c-6-1-8-9-2-12 4-2 8 0 10 1 3-2 17-2 20 0 2-1 6-3 10-1 6 3 4 11-2 12v27a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/><path fill="#F2D08E" d="M17.500 24c-4-1-5-6-1-8 3-1 5 0 7 1 3-2 14-2 17 0 2-1 4-2 7 0 4 2 3 7-1 8v25a2 2 0 0 1-2 2H19.500a2 2 0 0 1-2-2z"/><g fill="#D9A55A"><circle cx="26" cy="32" r="1.200"/><circle cx="38" cy="28" r="1.200"/><circle cx="32" cy="40" r="1.200"/><circle cx="24" cy="46" r="1.200"/><circle cx="40" cy="46" r="1.200"/></g>`,
+  mozzarella: `<circle ${O} cx="32" cy="26" r="17" fill="#FBF8F0"/><path stroke="#E4E0D8" stroke-width="2.600" stroke-linecap="round" fill="none" d="M20 22c2-4 5-6 9-7"/><path ${O} fill="#9CC1DE" d="M7 38h50c0 13-10 21-25 21S7 51 7 38z"/><ellipse ${O} cx="32" cy="38" rx="25" ry="5" fill="#CFE6F2"/><path stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" d="M18 48c4 4 9 5 14 5"/><path ${O} fill="#5E8A3E" d="M34 9c1-5 8-7 13-5-1 5-8 7-13 5z"/>`,
+  /* fruits & légumes */
+  tomate: `<path ${O} fill="#D9503A" d="M9 36c0-13 10-20 23-20s23 7 23 20c0 12-10 21-23 21S9 48 9 36z"/><path ${O} fill="#5E8A3E" d="M32 15l4 5 6-3-2 6 7 2-6 4 3 5-7-1-2 6-3-5-3 5-2-6-7 1 3-5-6-4 7-2-2-6 6 3z"/><path stroke="#F4A08F" stroke-width="2.600" stroke-linecap="round" fill="none" d="M16 36c0-5 3-9 7-11"/>`,
+  concombre: `<g transform="rotate(-32 32 32)"><rect ${O} x="19" y="4" width="24" height="52" rx="12" fill="#4F8A4A"/><g fill="#8CC06D"><circle cx="26" cy="16" r="1.400"/><circle cx="36" cy="22" r="1.400"/><circle cx="27" cy="30" r="1.400"/><circle cx="37" cy="38" r="1.400"/><circle cx="28" cy="46" r="1.400"/></g></g><circle ${O} cx="47" cy="47" r="11" fill="#7FB05C"/><circle cx="47" cy="47" r="7.500" fill="#E4EDB0"/><g fill="#B8CF74"><circle cx="45" cy="45" r="1.200"/><circle cx="49" cy="46" r="1.200"/><circle cx="46" cy="50" r="1.200"/></g>`,
+  haricotsverts: `<g fill="none" stroke-linecap="round"><g stroke="#3A2F25" stroke-width="9.500"><path d="M12 50c10-4 24-20 38-40"/><path d="M18 57c12-2 26-14 36-30"/><path d="M8 40c9-2 18-10 26-24"/></g><g stroke="#6E9F4A" stroke-width="6"><path d="M12 50c10-4 24-20 38-40"/><path d="M18 57c12-2 26-14 36-30"/><path d="M8 40c9-2 18-10 26-24"/></g><g stroke="#A5CB6E" stroke-width="1.800"><path d="M17 46c8-3 16-12 24-24"/><path d="M23 54c9-2 18-10 26-22"/></g></g>`,
+  mais: `<path ${O} fill="#F2C94C" d="M32 4c9 0 13 10 13 24 0 15-5 28-13 28S19 43 19 28C19 14 23 4 32 4z"/><path stroke="#C9A62E" stroke-width="1.400" fill="none" d="M26 9v42M32 5v50M38 9v42M21 18h22M20 28h24M21 38h22M23 47h18"/><path ${O} fill="#7FB05C" d="M32 60C20 58 14 46 16 33c7 4 13 12 16 27zM32 60c12-2 18-14 16-27-7 4-13 12-16 27z"/>`,
+  poire: `<path ${O} fill="#C9D65A" d="M32 13c-5 0-7 6-8 10-1 4-9 8-9 18 0 9 7 15 17 15s17-6 17-15c0-10-8-14-9-18-1-4-3-10-8-10z"/><path ${O} fill="none" d="M32 13c0-4 1-6 4-9"/><path ${O} fill="#6E8F5E" d="M34 9c3-4 9-5 13-3-2 4-8 6-13 3z"/><path stroke="#E8EFA0" stroke-width="2.600" stroke-linecap="round" fill="none" d="M23 38c0-4 2-7 5-9"/><g fill="#A8B53E"><circle cx="40" cy="42" r="1.100"/><circle cx="36" cy="50" r="1.100"/></g>`,
+  peche: `<circle ${O} cx="32" cy="35" r="22" fill="#F2A862"/><path fill="#EE7F6A" d="M16 25c4-6 10-9 16-9-6 8-8 20-4 36C19 48 12 36 16 25z"/><path stroke="#C9703A" stroke-width="1.700" stroke-linecap="round" fill="none" d="M32 14c-5 8-6 24 0 41"/><path ${O} fill="#6E8F5E" d="M34 15c2-6 9-8 14-6-2 6-9 8-14 6z"/>`,
+  aubergine: `<g transform="rotate(-28 32 32)"><path ${O} fill="#6B3F8A" d="M22 16c-8 5-9 20-3 33 3 7 9 11 14 11 6 0 9-7 8-19-1-9-2-20-9-25z"/><path stroke="#9B79B5" stroke-width="2.600" stroke-linecap="round" fill="none" d="M25 28c-1 6-1 12 1 18"/><path ${O} fill="#5E8A3E" d="M21 17c3-6 15-6 19 1l-4 3 2 4-6-2-5 2 1-4z"/><path ${O} fill="none" d="M31 12c0-3 1-5 3-7"/></g>`,
+  poireau: `<path ${O} fill="#F4F1EA" d="M27 28h10l2 25H25z"/><path stroke="#8A7A55" stroke-width="1.700" stroke-linecap="round" fill="none" d="M26 56l-2 4M32 56v5M38 56l2 4"/><path ${O} fill="#5E9A4A" d="M27 30c-9-4-13-14-11-23 6 2 10 8 12 14 1-8 3-14 4-16 2 3 4 9 4 16 3-6 7-10 12-12 2 9-3 19-12 21z"/><path stroke="#8CC06D" stroke-width="1.700" stroke-linecap="round" fill="none" d="M22 12c2 5 4 10 8 14M42 14c-2 4-5 8-8 12"/>`,
+  cerises: `<path ${O} fill="none" d="M22 36c2-12 8-20 14-26M42 38c-2-12-4-20-6-28"/><path ${O} fill="#6E8F5E" d="M36 10c3-4 9-5 14-2-2 5-9 6-14 2z"/><circle ${O} cx="22" cy="44" r="10" fill="#C9302F"/><circle ${O} cx="42" cy="46" r="10" fill="#D9453A"/><g fill="#F4A08F"><circle cx="18.500" cy="41" r="2.200"/><circle cx="38.500" cy="43" r="2.200"/></g>`,
+  /* épicerie */
+  cornichons: jar("#B8862F","#A8B86A",'<g fill="#5E8A3E" stroke="#3A2F25" stroke-width="1.300"><rect x="20" y="37" width="8" height="15" rx="4" transform="rotate(-10 24 44)"/><rect x="30" y="36" width="8" height="16" rx="4"/><rect x="39" y="38" width="7" height="14" rx="3.500" transform="rotate(12 42 45)"/></g>'),
+  moutarde: jar("#6B3F2A","#E5B93A",'<rect x="20" y="37" width="24" height="13" rx="2" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><path d="M24 44c3-4 5 3 8 0s5-2 8 0" fill="none" stroke="#C9822F" stroke-width="2.400" stroke-linecap="round"/>'),
+  bouillon: `<rect ${O} x="11" y="12" width="42" height="44" rx="3" fill="#E5A93A"/><rect x="17" y="18" width="30" height="20" rx="2" fill="#FBF3E4" stroke="#3A2F25" stroke-width="1.500"/><g fill="#C9822F" stroke="#3A2F25" stroke-width="1.200"><rect x="20" y="22" width="9" height="12" rx="1.500"/><rect x="31" y="22" width="9" height="12" rx="1.500"/></g><rect x="11.900" y="44" width="40.200" height="10" fill="#B8433A"/>`,
+  capsules: `<g transform="rotate(14 50 40)"><path ${O} fill="#B8433A" d="M40 30h20l-3 18c-1 4-4 6-7 6s-6-2-7-6z"/><ellipse ${O} cx="50" cy="30" rx="10" ry="3.200" fill="#D9D4C8"/></g><path ${O} fill="#3F5C6B" d="M11 22h32l-4 26c-1 6-6 9-12 9s-11-3-12-9z"/><ellipse ${O} cx="27" cy="22" rx="16" ry="4.500" fill="#D9D4C8"/><ellipse cx="27" cy="22" rx="9" ry="2.200" fill="#8A5A3C"/><path stroke="#7FA6B5" stroke-width="2.400" stroke-linecap="round" fill="none" d="M17 32l2 12"/>`,
+  thon: `<path ${O} fill="#C9C4BA" d="M10 18h44v28c0 5-44 5-44 0z"/><path ${O} fill="#5D93BD" d="M10 26h44v16c-11 4-33 4-44 0z"/><ellipse ${O} cx="32" cy="18" rx="22" ry="5" fill="#E4E0D8"/><path fill="#F6EBCB" d="M22 35c5-5 12-5 17 0-5 5-12 5-17 0zM39 35l6-4v8z"/><circle cx="26" cy="34" r="1.100" fill="#3A2F25"/>`,
+  fruitssecs: `<circle ${O} cx="25" cy="38" r="15" fill="#C9936A"/><path stroke="#8F6A3C" stroke-width="1.800" stroke-linecap="round" fill="none" d="M25 24c-5 9-5 19 0 28M15 31c7 3 13 3 20 0M15 45c7-3 13-3 20 0"/><ellipse ${O} cx="46" cy="26" rx="6" ry="9" fill="#E0B57A" transform="rotate(25 46 26)"/><ellipse ${O} cx="49" cy="46" rx="6" ry="9" fill="#E0B57A" transform="rotate(-20 49 46)"/>`,
+  alcool: `<rect ${O} x="26" y="6" width="12" height="8" rx="2" fill="#3A2F25"/><path ${O} fill="#C9822F" d="M27 14h10v8c4 1 8 3 8 8v24a3 3 0 0 1-3 3H22a3 3 0 0 1-3-3V30c0-5 4-7 8-8z"/><rect x="19.900" y="34" width="24.200" height="15" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><circle cx="32" cy="41.500" r="3.800" fill="none" stroke="#3A2F25" stroke-width="1.600"/><path stroke="#F2C97A" stroke-width="2.400" stroke-linecap="round" fill="none" d="M24 28v-3"/>`,
+  /* hygiène */
+  lingettes: `<rect ${O} x="12" y="24" width="40" height="30" rx="6" fill="#7FB4D6"/><path ${O} fill="#FFFDF6" d="M25 24c-1-9 4-14 9-14 6 0 4 7 8 9-1 3-1 4-2 5z"/><rect ${O} x="18" y="21" width="28" height="7" rx="3" fill="#F4F1EA"/><path d="M32 36c4 5 4 9 0 11-4-2-4-6 0-11z" fill="#F4F1EA"/>`,
+  cotontiges: `<g transform="rotate(-38 32 32)"><rect ${O} x="29" y="10" width="6" height="44" rx="3" fill="#E4C29A"/><ellipse ${O} cx="32" cy="11" rx="6" ry="8" fill="#FFFDF6"/><ellipse ${O} cx="32" cy="53" rx="6" ry="8" fill="#FFFDF6"/></g><g transform="rotate(38 32 32)"><rect ${O} x="29" y="10" width="6" height="44" rx="3" fill="#E4C29A"/><ellipse ${O} cx="32" cy="11" rx="6" ry="8" fill="#FFFDF6"/><ellipse ${O} cx="32" cy="53" rx="6" ry="8" fill="#FFFDF6"/></g>`,
+  solaire: `<rect ${O} x="25" y="9" width="14" height="11" rx="2" fill="#E57F4A"/><rect ${O} x="20" y="19" width="24" height="38" rx="6" fill="#F2C94C"/><circle cx="32" cy="39" r="5.500" fill="#E57F4A"/><path stroke="#E57F4A" stroke-width="2" stroke-linecap="round" fill="none" d="M32 29v2M32 47v2M22.500 39h2M39.500 39h2M25.500 32.500l1.500 1.500M37 44l1.500 1.500M38.500 32.500 37 34M27 44l-1.500 1.500"/><path stroke="#FBE27A" stroke-width="2.400" stroke-linecap="round" fill="none" d="M24 26v8"/>`,
+  protections: `<rect ${O} x="8" y="22" width="48" height="22" rx="11" fill="#F4C9D6"/><rect x="14" y="28" width="36" height="10" rx="5" fill="#FFFDF6" stroke="#3A2F25" stroke-width="1.400"/><path stroke="#E57F9B" stroke-width="2.200" stroke-linecap="round" fill="none" d="M24 33h16"/><circle ${O} cx="32" cy="52" r="3.500" fill="#E57F9B"/>`,
+  couches: `<path ${O} fill="#F4F1EA" d="M7 16h50v11c-6 2-10 6-12 12-2 9-6 16-13 16s-11-7-13-16c-2-6-6-10-12-12z"/><rect ${O} x="3" y="16" width="12" height="8" rx="2" fill="#7FB4D6"/><rect ${O} x="49" y="16" width="12" height="8" rx="2" fill="#7FB4D6"/><rect x="28" y="30" width="8" height="16" rx="4" fill="#F9DD6A" stroke="#3A2F25" stroke-width="1.400"/>`,
+  /* maison */
+  essuietout: `<rect ${O} x="29.500" y="6" width="5" height="46" rx="1.500" fill="#C9C4BA"/><path ${O} fill="#FBF8F0" d="M12 26v20c0 8 40 8 40 0V26z"/><ellipse ${O} cx="32" cy="26" rx="20" ry="6.500" fill="#FFFDF8"/><ellipse ${O} cx="32" cy="26" rx="5" ry="2" fill="#B79873"/><g fill="#9CC1DE"><circle cx="18" cy="40" r="2"/><circle cx="28" cy="46" r="2"/><circle cx="38" cy="43" r="2"/><circle cx="46" cy="38" r="2"/></g><rect ${O} x="14" y="54" width="36" height="5" rx="2" fill="#8A8A8A"/>`,
+  wc: `<path ${O} fill="#4F9BB8" d="M20 30h20a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V33a3 3 0 0 1 3-3z"/><path ${O} fill="#F4F1EA" d="M22 30V17c0-5 4-8 9-8h14v7H33c-2 0-3 1-3 3v11z"/><rect x="17.900" y="38" width="24.200" height="13" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><circle cx="26" cy="44.500" r="3" fill="#9CC1DE"/><circle cx="34" cy="46" r="2" fill="#9CC1DE"/>`,
+  adoucissant: `<path ${O} fill="#E57F9B" d="M15 22h26l7 7v26a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z"/><path ${O} fill="none" d="M20 22v-6a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6"/><rect ${O} x="38" y="12" width="10" height="9" rx="2" fill="#F4F1EA"/><rect x="15.900" y="36" width="31.200" height="15" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.500"/><g fill="#F4A9C0"><circle cx="31" cy="39.500" r="2.800"/><circle cx="31" cy="47.500" r="2.800"/><circle cx="27" cy="43.500" r="2.800"/><circle cx="35" cy="43.500" r="2.800"/></g><circle cx="31" cy="43.500" r="2" fill="#F2C94C"/>`,
+  scotch: `<circle ${O} cx="30" cy="34" r="23" fill="#F2D08E"/><circle ${O} cx="30" cy="34" r="11" fill="#EFE6D4"/><path stroke="#FBEBC0" stroke-width="2.600" stroke-linecap="round" fill="none" d="M12 28c2-6 6-10 12-12"/><path ${O} fill="#F6E6B8" d="M51 40l10 8-10 4z"/>`,
+  allumettes: `<g transform="rotate(-18 22 26)"><rect ${O} x="19" y="4" width="4" height="28" rx="1" fill="#E4C29A"/><circle ${O} cx="21" cy="5" r="4.500" fill="#C9482F"/></g><g transform="rotate(10 38 26)"><rect ${O} x="36" y="4" width="4" height="28" rx="1" fill="#E4C29A"/><circle ${O} cx="38" cy="5" r="4.500" fill="#C9482F"/></g><rect ${O} x="9" y="30" width="46" height="27" rx="3" fill="#B8433A"/><rect x="9.900" y="38" width="44.200" height="9" fill="#3A2F25"/><path stroke="#F2A29B" stroke-width="2" stroke-linecap="round" fill="none" d="M15 34h10"/>`,
+  gants: `<g ${O} fill="#F2C94C"><rect x="15" y="9" width="8" height="26" rx="4"/><rect x="24" y="5" width="8" height="30" rx="4"/><rect x="33" y="8" width="8" height="27" rx="4"/><rect x="42" y="14" width="8" height="22" rx="4"/><rect x="6" y="30" width="8" height="19" rx="4" transform="rotate(28 10 40)"/></g><path ${O} fill="#F2C94C" d="M14 30h38v14c0 6-3 10-6 12H20c-3-2-6-6-6-12z"/><rect ${O} x="19" y="53" width="28" height="8" rx="2" fill="#E57F9B"/>`,
+  tablettes: `<rect ${O} x="11" y="12" width="42" height="44" rx="3" fill="#4F9BB8"/><rect x="19" y="20" width="26" height="18" rx="5" fill="#FBF8F0" stroke="#3A2F25" stroke-width="1.500"/><circle cx="32" cy="29" r="5" fill="#5D93BD"/><path stroke="#F4F1EA" stroke-width="2.400" stroke-linecap="round" fill="none" d="M17 47c4-3 6 3 10 0s6 3 10 0 6 3 10 0"/>`,
+  serviettespapier: `<g ${O}><rect x="12" y="28" width="36" height="30" rx="3" fill="#EFE6D4" transform="rotate(-8 30 43)"/><rect x="16" y="22" width="36" height="30" rx="3" fill="#F4EFE3" transform="rotate(6 34 37)"/><rect x="14" y="10" width="38" height="34" rx="3" fill="#FFFDF6"/></g><rect x="19" y="15" width="28" height="24" rx="2" fill="none" stroke="#E57F9B" stroke-width="1.500" stroke-dasharray="3 3"/><path d="M33 21c4 3 4 7 0 11-4-4-4-8 0-11z" fill="#D9503A"/>`,
+  /* divers */
+  fleurs: `<path stroke="#5E8A3E" stroke-width="2.400" stroke-linecap="round" fill="none" d="M24 38l-3-16M32 38V16M40 38l3-14"/><path ${O} fill="#F6EBCB" d="M12 36h40L32 61z"/><g ${O}><circle cx="21" cy="20" r="7.500" fill="#E57F9B"/><circle cx="32" cy="14" r="7.500" fill="#F2C94C"/><circle cx="43" cy="22" r="7.500" fill="#9B79B5"/></g><g fill="#FBF3E4"><circle cx="21" cy="20" r="2.600"/><circle cx="32" cy="14" r="2.600"/><circle cx="43" cy="22" r="2.600"/></g>`,
+  cahier: `<rect ${O} x="14" y="7" width="38" height="50" rx="3" fill="#5D93BD"/><g fill="#F4F1EA" stroke="#3A2F25" stroke-width="1.200"><circle cx="14" cy="16" r="2.600"/><circle cx="14" cy="27" r="2.600"/><circle cx="14" cy="38" r="2.600"/><circle cx="14" cy="49" r="2.600"/></g><rect x="23" y="15" width="22" height="14" rx="2" fill="#F6EBCB" stroke="#3A2F25" stroke-width="1.400"/><path stroke="#9CC1DE" stroke-width="2" stroke-linecap="round" fill="none" d="M24 40h20M24 47h14"/>`
+};
+
+/* [clé, nom affiché, catégorie, mots-clés (sans accents), série] — l'ordre est celui de la reconnaissance : le plus précis d'abord */
+const CATALOG = [["tablettes","Tablettes lave-vaisselle","Maison","tablette|pastille|lave-?vaisselle|sel regenerant",2],
+  ["serviettespapier","Serviettes en papier","Maison","serviettes? (en )?papier|serviettes? jetable|serviettes de table",2],
+  ["protections","Protections hygiéniques","Hygiène","serviettes? hygienique|protection|tampon",2],
+  ["cotontiges","Cotons-tiges","Hygiène","coton-?tige",2],
+  ["brosseadents","Brosse à dents","Hygiène","brosse a dents",1],
+  ["brossecheveux","Brosse à cheveux","Hygiène","brosse a cheveux|peigne",1],
+  ["shampoing","Shampoing","Hygiène","shampoing|shampooing|apres-?shampo",1],
+  ["geldouche","Gel douche","Hygiène","gel douche|douche",1],
+  ["solaire","Crème solaire","Hygiène","solaire|apres-?soleil",2],
+  ["creme","Crème pour la peau","Hygiène","creme (hydratante|mains|visage|de jour|de nuit)|lait corporel|baume",1],
+  ["tartiner","Pâte à tartiner","Sucré","tartiner|nutella",1],
+  ["confiture","Confiture","Sucré","confiture|compote|gelee",1],
+  ["laitvegetal","Lait végétal","Frais","lait (vegetal|d.avoine|d.amande|de soja|de coco)|boisson (avoine|soja|amande)",2],
+  ["capsules","Capsules de café","Boissons","capsule|dosette",2],
+  ["croissant","Croissant","Frais","croissant|viennoiserie|pain au chocolat|brioche",2],
+  ["painmie","Pain de mie","Frais","pain de mie|toast|pain grille",2],
+  ["mozzarella","Mozzarella","Frais","mozzarella|burrata",2],
+  ["tomates","Tomates en conserve","Épicerie salée","tomates? (concassee|pelee|en boite)|coulis|concentre de tomate|sauce tomate",0],
+  ["thon","Thon en boîte","Épicerie salée","\\bthon\\b|sardine|maquereau",2],
+  ["essuietout","Essuie-tout","Maison","essuie|sopalin|papier absorbant",2],
+  ["rouleau","Papier toilette","Maison","papier toilette|papier hygienique|\\bpq\\b",0],
+  ["patate","Pomme de terre","Fruits & légumes","pommes? de terre|patate",1],
+  ["vaisselle","Liquide vaisselle","Maison","vaisselle",0],
+  ["lingettes","Lingettes","Hygiène","lingette",2],
+  ["jus","Jus de fruits","Boissons","\\bjus\\b|sirop",0],
+  ["coquillettes","Pâtes courtes","Épicerie salée","coquillette|macaroni|penne|torti|fusilli|\\bpates\\b",0],
+  ["tagliatelles","Pâtes longues","Épicerie salée","tagliatelle|spaghetti|nouille|linguine",0],
+  ["riz","Riz","Épicerie salée","\\briz\\b",0],
+  ["conserve","Conserve","Épicerie salée","",0],
+  ["farine","Farine","Sucré","farine",0],
+  ["chocolat","Chocolat","Sucré","chocolat",0],
+  ["sachet","Sachet","Sucré","",0],
+  ["lait","Lait","Frais","\\blait\\b",0],
+  ["oeufs","Œufs","Frais","\\boeufs?\\b",0],
+  ["fromage","Fromage","Frais","comte|fromage|emmental|parmesan|gruyere|camembert|chevre",0],
+  ["beurre","Beurre","Frais","beurre|margarine",0],
+  ["agrumes","Agrumes","Fruits & légumes","clementine|orange|mandarine|pamplemousse",0],
+  ["cafe","Café","Boissons","\\bcafe\\b",0],
+  ["bouteille","Bouteille","Boissons","",0],
+  ["eponges","Éponges","Maison","eponge",0],
+  ["panier","Panier","Divers","",0],
+  ["pomme","Pomme","Fruits & légumes","pommes?\\b",1],
+  ["banane","Banane","Fruits & légumes","banane",1],
+  ["carotte","Carotte","Fruits & légumes","carotte",1],
+  ["oignon","Oignon","Fruits & légumes","oignon|echalote",1],
+  ["ail","Ail","Fruits & légumes","\\bail\\b",1],
+  ["salade","Salade","Fruits & légumes","salade|laitue|mache|roquette",1],
+  ["courgette","Courgette","Fruits & légumes","courgette",1],
+  ["poivron","Poivron","Fruits & légumes","poivron",1],
+  ["champignon","Champignons","Fruits & légumes","champignon",1],
+  ["citron","Citron","Fruits & légumes","citron",1],
+  ["fraise","Fraises","Fruits & légumes","fraise|framboise",1],
+  ["raisin","Raisin","Fruits & légumes","raisin",1],
+  ["avocat","Avocat","Fruits & légumes","avocat",1],
+  ["brocoli","Brocoli","Fruits & légumes","brocoli|\\bchou",1],
+  ["yaourt","Yaourt","Frais","yaourt|yogourt|fromage blanc|faisselle",1],
+  ["jambon","Jambon","Frais","jambon|charcuterie|saucisson",1],
+  ["poulet","Poulet","Frais","poulet|dinde|volaille|viande",1],
+  ["poisson","Poisson","Frais","poisson|saumon|cabillaud|crevette",1],
+  ["baguette","Baguette","Frais","baguette|\\bpain\\b",1],
+  ["glace","Glace","Surgelés","glace|sorbet",1],
+  ["pizza","Pizza","Surgelés","pizza",1],
+  ["petitspois","Légumes surgelés","Surgelés","petits? pois|surgele",1],
+  ["eau","Eau","Boissons","\\beau\\b",1],
+  ["vin","Vin","Boissons","\\bvin\\b|champagne|cidre",1],
+  ["biere","Bière","Boissons","biere",1],
+  ["canette","Soda","Boissons","soda|canette|limonade|\\bcola\\b",1],
+  ["tisane","Thé, tisane","Boissons","\\bthe\\b|tisane|infusion",1],
+  ["huile","Huile","Épicerie salée","huile|vinaigre",1],
+  ["sel","Sel, poivre","Épicerie salée","\\bsel\\b|poivre|epice",1],
+  ["lentilles","Légumineuses","Épicerie salée","lentille|pois chiche|haricots? (sec|rouge|blanc)|bocal",1],
+  ["chips","Chips","Épicerie salée","chips|bretzel|cacahuete",1],
+  ["cereales","Céréales","Épicerie salée","cereale|muesli|flocon|avoine",1],
+  ["ketchup","Sauce","Épicerie salée","ketchup|mayonnaise|\\bsauce",1],
+  ["sucre","Sucre","Sucré","sucre",1],
+  ["biscuit","Biscuits","Sucré","biscuit|cookie|gateau|sable|madeleine",1],
+  ["bonbons","Bonbons","Sucré","bonbon|confiserie|caramel",1],
+  ["miel","Miel","Sucré","\\bmiel\\b",1],
+  ["dentifrice","Dentifrice","Hygiène","dentifrice|bain de bouche",1],
+  ["savon","Savon","Hygiène","savon",1],
+  ["deodorant","Déodorant","Hygiène","deodorant",1],
+  ["mouchoirs","Mouchoirs","Hygiène","mouchoir|kleenex",1],
+  ["coton","Coton","Hygiène","coton|demaquillant",1],
+  ["rasoir","Rasoir","Hygiène","rasoir|mousse a raser",1],
+  ["lessive","Lessive","Maison","lessive|detergent",1],
+  ["sacs","Sacs poubelle","Maison","sacs? poubelle|poubelle",1],
+  ["spray","Spray ménager","Maison","spray|desinfectant|nettoyant|degraissant|multi-?usage|produit vitre",1],
+  ["alu","Papier alu","Maison","papier alu|aluminium|film alimentaire|papier cuisson",1],
+  ["ampoule","Ampoule","Maison","ampoule",1],
+  ["pile","Piles","Maison","\\bpiles?\\b|batterie",1],
+  ["bougie","Bougie","Maison","bougie",1],
+  ["croquettes","Croquettes","Divers","croquette|patee|litiere|\\bchats?\\b|\\bchiens?\\b",1],
+  ["pansement","Pansements","Divers","pansement|compresse",1],
+  ["plante","Plante","Divers","plante|terreau",1],
+  ["lardons","Lardons","Frais","lardon|bacon|poitrine",2],
+  ["steak","Steak haché","Frais","steak|boeuf|viande hachee|hache",2],
+  ["saucisses","Saucisses","Frais","saucisse|merguez|chipolata",2],
+  ["cremefraiche","Crème fraîche","Frais","\\bcreme\\b|creme fraiche|creme liquide|creme epaisse",2],
+  ["tomate","Tomates fraîches","Fruits & légumes","tomate",2],
+  ["concombre","Concombre","Fruits & légumes","concombre",2],
+  ["haricotsverts","Haricots verts","Fruits & légumes","haricots? verts?",2],
+  ["mais","Maïs","Fruits & légumes","\\bmais\\b",2],
+  ["poire","Poire","Fruits & légumes","poire",2],
+  ["peche","Pêche","Fruits & légumes","peche|abricot|nectarine",2],
+  ["aubergine","Aubergine","Fruits & légumes","aubergine",2],
+  ["poireau","Poireau","Fruits & légumes","poireau",2],
+  ["cerises","Cerises","Fruits & légumes","cerise",2],
+  ["cornichons","Cornichons","Épicerie salée","cornichon|olive",2],
+  ["moutarde","Moutarde","Épicerie salée","moutarde",2],
+  ["bouillon","Bouillon","Épicerie salée","bouillon|\\bcubes?\\b",2],
+  ["fruitssecs","Fruits secs","Épicerie salée","\\bnoix\\b|amande|noisette|fruits? secs?|pistache",2],
+  ["alcool","Alcool fort","Boissons","whisky|rhum|vodka|\\bgin\\b|pastis|spiritueux|digestif|liqueur",2],
+  ["couches","Couches","Hygiène","couche",2],
+  ["wc","Produit WC","Maison","\\bwc\\b|javel|detartrant|toilettes",2],
+  ["adoucissant","Adoucissant","Maison","adoucissant",2],
+  ["scotch","Scotch","Maison","scotch|ruban adhesif|adhesif",2],
+  ["allumettes","Allumettes","Maison","allumette|briquet",2],
+  ["gants","Gants ménage","Maison","\\bgants?\\b",2],
+  ["fleurs","Fleurs","Divers","fleur|bouquet",2],
+  ["cahier","Cahier","Divers","cahier|carnet|stylo|papeterie",2]];
+
+Object.assign(ART, NEW, NEW2);
+const ITEMS = CATALOG.map(([key,name,cat,words,series])=>({key,name,cat,words,isNew:series===2}));
+const CATS = ["Fruits & légumes","Frais","Surgelés","Épicerie salée","Sucré","Boissons","Hygiène","Maison","Divers"];
+const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").toLowerCase().trim();
+const $ = s => document.querySelector(s);
+const state = {q:"", cat:"Tout", onlyNew:false};
+const svgOf = (key, px) => `<svg viewBox="0 0 64 64" ${px?`width="${px}" height="${px}"`:""} aria-hidden="true">${ART[key]}</svg>`;
+
+function renderChips(){
+  const n = c => ITEMS.filter(i=>c==="Tout"||i.cat===c).length;
+  $("#chips").innerHTML = ["Tout",...CATS].map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${state.cat===c && !state.onlyNew}">${c}<small>${n(c)}</small></button>`).join("") +
+    `<button class="chip new" data-new="1" aria-pressed="${state.onlyNew}">Nouveautés<small>${ITEMS.filter(i=>i.isNew).length}</small></button>`;
+}
+function render(){
+  const q = plain(state.q);
+  const shown = ITEMS.filter(i => (state.onlyNew ? i.isNew : (state.cat==="Tout" || i.cat===state.cat)) && (!q || plain(i.name+" "+i.cat+" "+i.words+" "+i.key).includes(q)));
+  $("#count").textContent = `${shown.length} dessin${shown.length>1?"s":""}${state.q?` pour « ${state.q} »`:""}`;
+  if(!shown.length){
+    $("#list").innerHTML = `<div class="empty"><p>Aucun dessin ne correspond.</p><button id="reset">Tout afficher</button></div>`;
+    $("#reset").onclick = () => { state.q=""; state.cat="Tout"; state.onlyNew=false; $("#q").value=""; renderChips(); render(); };
+    return;
+  }
+  $("#list").innerHTML = CATS.filter(c=>shown.some(i=>i.cat===c)).map(c=>{
+    const items = shown.filter(i=>i.cat===c);
+    return `<h2 class="cat">${c}<small>${items.length}</small></h2><div class="grid">${items.map(i=>`<button class="tile" data-key="${i.key}" aria-label="${i.name}, ouvrir la fiche"><span class="pic">${svgOf(i.key)}${i.isNew?'<span class="tag">nouveau</span>':""}</span><span class="name">${i.name}</span></button>`).join("")}</div>`;
+  }).join("");
+}
+
+let current = null, opener = null;
+const fileSvg = (key, withBg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">${withBg?'<rect width="64" height="64" rx="10" fill="#EFE6D4"/>':""}${ART[key]}</svg>`;
+function openSheet(key, from){
+  current = ITEMS.find(i=>i.key===key); opener = from;
+  $("#vt").textContent = current.name;
+  $("#vm").textContent = `${current.cat}${current.isNew?" · nouveau dessin":""}`;
+  $("#sizes").innerHTML = [[84,"Placards"],[68,"Panier"],[46,"Mosaïque"]].map(([n,l])=>`<figure><span class="t" style="width:${n}px;height:${n}px">${svgOf(current.key)}</span>${l}</figure>`).join("");
+  $("#words").innerHTML = "";
+  $("#words").append("Reconnu dans le nom d'un article : ");
+  const code = document.createElement("code"); code.textContent = current.words.replace(/\\b/g,"").replace(/\(\?[^)]*\)/g,"").replace(/\|/g," · "); $("#words").append(code);
+  $("#note").textContent = ""; $("#code").classList.remove("show");
+  updateBig();
+  $("#veil").classList.add("open"); $("#close").focus();
+}
+function updateBig(){
+  const bg = $("#bg").checked;
+  $("#big").className = "big" + (bg ? "" : " dark");
+  $("#big").innerHTML = svgOf(current.key);
+}
+function closeSheet(){ $("#veil").classList.remove("open"); if(opener) opener.focus(); }
+async function copyCode(){
+  const text = fileSvg(current.key, $("#bg").checked);
+  try{ await navigator.clipboard.writeText(text); $("#note").textContent = "Code copié."; return; }catch(e){}
+  const area = $("#code"); area.value = text; area.classList.add("show"); area.focus(); area.select();
+  let ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+  $("#note").textContent = ok ? "Code copié." : "Sélectionné ci-dessous : copiez-le avec Ctrl+C.";
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-key],[data-cat],[data-new]");
+  if(e.target===$("#veil")) return closeSheet();
+  if(!t) return;
+  if(t.dataset.key) openSheet(t.dataset.key, t);
+  else if(t.dataset.new){ state.onlyNew = !state.onlyNew; if(state.onlyNew) state.cat="Tout"; renderChips(); render(); }
+  else { state.cat = t.dataset.cat; state.onlyNew = false; renderChips(); render(); }
+});
+$("#q").addEventListener("input", e=>{ state.q = e.target.value; render(); });
+$("#size").addEventListener("input", e=>document.documentElement.style.setProperty("--size", e.target.value+"px"));
+$("#close").onclick = closeSheet; $("#copy").onclick = copyCode; $("#bg").onchange = updateBig;
+document.addEventListener("keydown", e=>{
+  if(!$("#veil").classList.contains("open")) return;
+  if(e.key==="Escape") closeSheet();
+  if(e.key==="Tab"){ const f=[...$("#sheet").querySelectorAll("button,input,textarea.show")].filter(x=>!x.disabled); const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); } }
+});
+renderChips(); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,842 @@
+[
+ {
+  "key": "tablettes",
+  "nom": "Tablettes lave-vaisselle",
+  "rayon": "Maison",
+  "mots": "tablette|pastille|lave-?vaisselle|sel regenerant",
+  "serie": 2
+ },
+ {
+  "key": "serviettespapier",
+  "nom": "Serviettes en papier",
+  "rayon": "Maison",
+  "mots": "serviettes? (en )?papier|serviettes? jetable|serviettes de table",
+  "serie": 2
+ },
+ {
+  "key": "protections",
+  "nom": "Protections hygiéniques",
+  "rayon": "Hygiène",
+  "mots": "serviettes? hygienique|protection|tampon",
+  "serie": 2
+ },
+ {
+  "key": "cotontiges",
+  "nom": "Cotons-tiges",
+  "rayon": "Hygiène",
+  "mots": "coton-?tige",
+  "serie": 2
+ },
+ {
+  "key": "brosseadents",
+  "nom": "Brosse à dents",
+  "rayon": "Hygiène",
+  "mots": "brosse a dents",
+  "serie": 1
+ },
+ {
+  "key": "brossecheveux",
+  "nom": "Brosse à cheveux",
+  "rayon": "Hygiène",
+  "mots": "brosse a cheveux|peigne",
+  "serie": 1
+ },
+ {
+  "key": "shampoing",
+  "nom": "Shampoing",
+  "rayon": "Hygiène",
+  "mots": "shampoing|shampooing|apres-?shampo",
+  "serie": 1
+ },
+ {
+  "key": "geldouche",
+  "nom": "Gel douche",
+  "rayon": "Hygiène",
+  "mots": "gel douche|douche",
+  "serie": 1
+ },
+ {
+  "key": "solaire",
+  "nom": "Crème solaire",
+  "rayon": "Hygiène",
+  "mots": "solaire|apres-?soleil",
+  "serie": 2
+ },
+ {
+  "key": "creme",
+  "nom": "Crème pour la peau",
+  "rayon": "Hygiène",
+  "mots": "creme (hydratante|mains|visage|de jour|de nuit)|lait corporel|baume",
+  "serie": 1
+ },
+ {
+  "key": "tartiner",
+  "nom": "Pâte à tartiner",
+  "rayon": "Sucré",
+  "mots": "tartiner|nutella",
+  "serie": 1
+ },
+ {
+  "key": "confiture",
+  "nom": "Confiture",
+  "rayon": "Sucré",
+  "mots": "confiture|compote|gelee",
+  "serie": 1
+ },
+ {
+  "key": "laitvegetal",
+  "nom": "Lait végétal",
+  "rayon": "Frais",
+  "mots": "lait (vegetal|d.avoine|d.amande|de soja|de coco)|boisson (avoine|soja|amande)",
+  "serie": 2
+ },
+ {
+  "key": "capsules",
+  "nom": "Capsules de café",
+  "rayon": "Boissons",
+  "mots": "capsule|dosette",
+  "serie": 2
+ },
+ {
+  "key": "croissant",
+  "nom": "Croissant",
+  "rayon": "Frais",
+  "mots": "croissant|viennoiserie|pain au chocolat|brioche",
+  "serie": 2
+ },
+ {
+  "key": "painmie",
+  "nom": "Pain de mie",
+  "rayon": "Frais",
+  "mots": "pain de mie|toast|pain grille",
+  "serie": 2
+ },
+ {
+  "key": "mozzarella",
+  "nom": "Mozzarella",
+  "rayon": "Frais",
+  "mots": "mozzarella|burrata",
+  "serie": 2
+ },
+ {
+  "key": "tomates",
+  "nom": "Tomates en conserve",
+  "rayon": "Épicerie salée",
+  "mots": "tomates? (concassee|pelee|en boite)|coulis|concentre de tomate|sauce tomate",
+  "serie": 0
+ },
+ {
+  "key": "thon",
+  "nom": "Thon en boîte",
+  "rayon": "Épicerie salée",
+  "mots": "\\bthon\\b|sardine|maquereau",
+  "serie": 2
+ },
+ {
+  "key": "essuietout",
+  "nom": "Essuie-tout",
+  "rayon": "Maison",
+  "mots": "essuie|sopalin|papier absorbant",
+  "serie": 2
+ },
+ {
+  "key": "rouleau",
+  "nom": "Papier toilette",
+  "rayon": "Maison",
+  "mots": "papier toilette|papier hygienique|\\bpq\\b",
+  "serie": 0
+ },
+ {
+  "key": "patate",
+  "nom": "Pomme de terre",
+  "rayon": "Fruits & légumes",
+  "mots": "pommes? de terre|patate",
+  "serie": 1
+ },
+ {
+  "key": "vaisselle",
+  "nom": "Liquide vaisselle",
+  "rayon": "Maison",
+  "mots": "vaisselle",
+  "serie": 0
+ },
+ {
+  "key": "lingettes",
+  "nom": "Lingettes",
+  "rayon": "Hygiène",
+  "mots": "lingette",
+  "serie": 2
+ },
+ {
+  "key": "jus",
+  "nom": "Jus de fruits",
+  "rayon": "Boissons",
+  "mots": "\\bjus\\b|sirop",
+  "serie": 0
+ },
+ {
+  "key": "coquillettes",
+  "nom": "Pâtes courtes",
+  "rayon": "Épicerie salée",
+  "mots": "coquillette|macaroni|penne|torti|fusilli|\\bpates\\b",
+  "serie": 0
+ },
+ {
+  "key": "tagliatelles",
+  "nom": "Pâtes longues",
+  "rayon": "Épicerie salée",
+  "mots": "tagliatelle|spaghetti|nouille|linguine",
+  "serie": 0
+ },
+ {
+  "key": "riz",
+  "nom": "Riz",
+  "rayon": "Épicerie salée",
+  "mots": "\\briz\\b",
+  "serie": 0
+ },
+ {
+  "key": "conserve",
+  "nom": "Conserve",
+  "rayon": "Épicerie salée",
+  "mots": "",
+  "serie": 0
+ },
+ {
+  "key": "farine",
+  "nom": "Farine",
+  "rayon": "Sucré",
+  "mots": "farine",
+  "serie": 0
+ },
+ {
+  "key": "chocolat",
+  "nom": "Chocolat",
+  "rayon": "Sucré",
+  "mots": "chocolat",
+  "serie": 0
+ },
+ {
+  "key": "sachet",
+  "nom": "Sachet",
+  "rayon": "Sucré",
+  "mots": "",
+  "serie": 0
+ },
+ {
+  "key": "lait",
+  "nom": "Lait",
+  "rayon": "Frais",
+  "mots": "\\blait\\b",
+  "serie": 0
+ },
+ {
+  "key": "oeufs",
+  "nom": "Œufs",
+  "rayon": "Frais",
+  "mots": "\\boeufs?\\b",
+  "serie": 0
+ },
+ {
+  "key": "fromage",
+  "nom": "Fromage",
+  "rayon": "Frais",
+  "mots": "comte|fromage|emmental|parmesan|gruyere|camembert|chevre",
+  "serie": 0
+ },
+ {
+  "key": "beurre",
+  "nom": "Beurre",
+  "rayon": "Frais",
+  "mots": "beurre|margarine",
+  "serie": 0
+ },
+ {
+  "key": "agrumes",
+  "nom": "Agrumes",
+  "rayon": "Fruits & légumes",
+  "mots": "clementine|orange|mandarine|pamplemousse",
+  "serie": 0
+ },
+ {
+  "key": "cafe",
+  "nom": "Café",
+  "rayon": "Boissons",
+  "mots": "\\bcafe\\b",
+  "serie": 0
+ },
+ {
+  "key": "bouteille",
+  "nom": "Bouteille",
+  "rayon": "Boissons",
+  "mots": "",
+  "serie": 0
+ },
+ {
+  "key": "eponges",
+  "nom": "Éponges",
+  "rayon": "Maison",
+  "mots": "eponge",
+  "serie": 0
+ },
+ {
+  "key": "panier",
+  "nom": "Panier",
+  "rayon": "Divers",
+  "mots": "",
+  "serie": 0
+ },
+ {
+  "key": "pomme",
+  "nom": "Pomme",
+  "rayon": "Fruits & légumes",
+  "mots": "pommes?\\b",
+  "serie": 1
+ },
+ {
+  "key": "banane",
+  "nom": "Banane",
+  "rayon": "Fruits & légumes",
+  "mots": "banane",
+  "serie": 1
+ },
+ {
+  "key": "carotte",
+  "nom": "Carotte",
+  "rayon": "Fruits & légumes",
+  "mots": "carotte",
+  "serie": 1
+ },
+ {
+  "key": "oignon",
+  "nom": "Oignon",
+  "rayon": "Fruits & légumes",
+  "mots": "oignon|echalote",
+  "serie": 1
+ },
+ {
+  "key": "ail",
+  "nom": "Ail",
+  "rayon": "Fruits & légumes",
+  "mots": "\\bail\\b",
+  "serie": 1
+ },
+ {
+  "key": "salade",
+  "nom": "Salade",
+  "rayon": "Fruits & légumes",
+  "mots": "salade|laitue|mache|roquette",
+  "serie": 1
+ },
+ {
+  "key": "courgette",
+  "nom": "Courgette",
+  "rayon": "Fruits & légumes",
+  "mots": "courgette",
+  "serie": 1
+ },
+ {
+  "key": "poivron",
+  "nom": "Poivron",
+  "rayon": "Fruits & légumes",
+  "mots": "poivron",
+  "serie": 1
+ },
+ {
+  "key": "champignon",
+  "nom": "Champignons",
+  "rayon": "Fruits & légumes",
+  "mots": "champignon",
+  "serie": 1
+ },
+ {
+  "key": "citron",
+  "nom": "Citron",
+  "rayon": "Fruits & légumes",
+  "mots": "citron",
+  "serie": 1
+ },
+ {
+  "key": "fraise",
+  "nom": "Fraises",
+  "rayon": "Fruits & légumes",
+  "mots": "fraise|framboise",
+  "serie": 1
+ },
+ {
+  "key": "raisin",
+  "nom": "Raisin",
+  "rayon": "Fruits & légumes",
+  "mots": "raisin",
+  "serie": 1
+ },
+ {
+  "key": "avocat",
+  "nom": "Avocat",
+  "rayon": "Fruits & légumes",
+  "mots": "avocat",
+  "serie": 1
+ },
+ {
+  "key": "brocoli",
+  "nom": "Brocoli",
+  "rayon": "Fruits & légumes",
+  "mots": "brocoli|\\bchou",
+  "serie": 1
+ },
+ {
+  "key": "yaourt",
+  "nom": "Yaourt",
+  "rayon": "Frais",
+  "mots": "yaourt|yogourt|fromage blanc|faisselle",
+  "serie": 1
+ },
+ {
+  "key": "jambon",
+  "nom": "Jambon",
+  "rayon": "Frais",
+  "mots": "jambon|charcuterie|saucisson",
+  "serie": 1
+ },
+ {
+  "key": "poulet",
+  "nom": "Poulet",
+  "rayon": "Frais",
+  "mots": "poulet|dinde|volaille|viande",
+  "serie": 1
+ },
+ {
+  "key": "poisson",
+  "nom": "Poisson",
+  "rayon": "Frais",
+  "mots": "poisson|saumon|cabillaud|crevette",
+  "serie": 1
+ },
+ {
+  "key": "baguette",
+  "nom": "Baguette",
+  "rayon": "Frais",
+  "mots": "baguette|\\bpain\\b",
+  "serie": 1
+ },
+ {
+  "key": "glace",
+  "nom": "Glace",
+  "rayon": "Surgelés",
+  "mots": "glace|sorbet",
+  "serie": 1
+ },
+ {
+  "key": "pizza",
+  "nom": "Pizza",
+  "rayon": "Surgelés",
+  "mots": "pizza",
+  "serie": 1
+ },
+ {
+  "key": "petitspois",
+  "nom": "Légumes surgelés",
+  "rayon": "Surgelés",
+  "mots": "petits? pois|surgele",
+  "serie": 1
+ },
+ {
+  "key": "eau",
+  "nom": "Eau",
+  "rayon": "Boissons",
+  "mots": "\\beau\\b",
+  "serie": 1
+ },
+ {
+  "key": "vin",
+  "nom": "Vin",
+  "rayon": "Boissons",
+  "mots": "\\bvin\\b|champagne|cidre",
+  "serie": 1
+ },
+ {
+  "key": "biere",
+  "nom": "Bière",
+  "rayon": "Boissons",
+  "mots": "biere",
+  "serie": 1
+ },
+ {
+  "key": "canette",
+  "nom": "Soda",
+  "rayon": "Boissons",
+  "mots": "soda|canette|limonade|\\bcola\\b",
+  "serie": 1
+ },
+ {
+  "key": "tisane",
+  "nom": "Thé, tisane",
+  "rayon": "Boissons",
+  "mots": "\\bthe\\b|tisane|infusion",
+  "serie": 1
+ },
+ {
+  "key": "huile",
+  "nom": "Huile",
+  "rayon": "Épicerie salée",
+  "mots": "huile|vinaigre",
+  "serie": 1
+ },
+ {
+  "key": "sel",
+  "nom": "Sel, poivre",
+  "rayon": "Épicerie salée",
+  "mots": "\\bsel\\b|poivre|epice",
+  "serie": 1
+ },
+ {
+  "key": "lentilles",
+  "nom": "Légumineuses",
+  "rayon": "Épicerie salée",
+  "mots": "lentille|pois chiche|haricots? (sec|rouge|blanc)|bocal",
+  "serie": 1
+ },
+ {
+  "key": "chips",
+  "nom": "Chips",
+  "rayon": "Épicerie salée",
+  "mots": "chips|bretzel|cacahuete",
+  "serie": 1
+ },
+ {
+  "key": "cereales",
+  "nom": "Céréales",
+  "rayon": "Épicerie salée",
+  "mots": "cereale|muesli|flocon|avoine",
+  "serie": 1
+ },
+ {
+  "key": "ketchup",
+  "nom": "Sauce",
+  "rayon": "Épicerie salée",
+  "mots": "ketchup|mayonnaise|\\bsauce",
+  "serie": 1
+ },
+ {
+  "key": "sucre",
+  "nom": "Sucre",
+  "rayon": "Sucré",
+  "mots": "sucre",
+  "serie": 1
+ },
+ {
+  "key": "biscuit",
+  "nom": "Biscuits",
+  "rayon": "Sucré",
+  "mots": "biscuit|cookie|gateau|sable|madeleine",
+  "serie": 1
+ },
+ {
+  "key": "bonbons",
+  "nom": "Bonbons",
+  "rayon": "Sucré",
+  "mots": "bonbon|confiserie|caramel",
+  "serie": 1
+ },
+ {
+  "key": "miel",
+  "nom": "Miel",
+  "rayon": "Sucré",
+  "mots": "\\bmiel\\b",
+  "serie": 1
+ },
+ {
+  "key": "dentifrice",
+  "nom": "Dentifrice",
+  "rayon": "Hygiène",
+  "mots": "dentifrice|bain de bouche",
+  "serie": 1
+ },
+ {
+  "key": "savon",
+  "nom": "Savon",
+  "rayon": "Hygiène",
+  "mots": "savon",
+  "serie": 1
+ },
+ {
+  "key": "deodorant",
+  "nom": "Déodorant",
+  "rayon": "Hygiène",
+  "mots": "deodorant",
+  "serie": 1
+ },
+ {
+  "key": "mouchoirs",
+  "nom": "Mouchoirs",
+  "rayon": "Hygiène",
+  "mots": "mouchoir|kleenex",
+  "serie": 1
+ },
+ {
+  "key": "coton",
+  "nom": "Coton",
+  "rayon": "Hygiène",
+  "mots": "coton|demaquillant",
+  "serie": 1
+ },
+ {
+  "key": "rasoir",
+  "nom": "Rasoir",
+  "rayon": "Hygiène",
+  "mots": "rasoir|mousse a raser",
+  "serie": 1
+ },
+ {
+  "key": "lessive",
+  "nom": "Lessive",
+  "rayon": "Maison",
+  "mots": "lessive|detergent",
+  "serie": 1
+ },
+ {
+  "key": "sacs",
+  "nom": "Sacs poubelle",
+  "rayon": "Maison",
+  "mots": "sacs? poubelle|poubelle",
+  "serie": 1
+ },
+ {
+  "key": "spray",
+  "nom": "Spray ménager",
+  "rayon": "Maison",
+  "mots": "spray|desinfectant|nettoyant|degraissant|multi-?usage|produit vitre",
+  "serie": 1
+ },
+ {
+  "key": "alu",
+  "nom": "Papier alu",
+  "rayon": "Maison",
+  "mots": "papier alu|aluminium|film alimentaire|papier cuisson",
+  "serie": 1
+ },
+ {
+  "key": "ampoule",
+  "nom": "Ampoule",
+  "rayon": "Maison",
+  "mots": "ampoule",
+  "serie": 1
+ },
+ {
+  "key": "pile",
+  "nom": "Piles",
+  "rayon": "Maison",
+  "mots": "\\bpiles?\\b|batterie",
+  "serie": 1
+ },
+ {
+  "key": "bougie",
+  "nom": "Bougie",
+  "rayon": "Maison",
+  "mots": "bougie",
+  "serie": 1
+ },
+ {
+  "key": "croquettes",
+  "nom": "Croquettes",
+  "rayon": "Divers",
+  "mots": "croquette|patee|litiere|\\bchats?\\b|\\bchiens?\\b",
+  "serie": 1
+ },
+ {
+  "key": "pansement",
+  "nom": "Pansements",
+  "rayon": "Divers",
+  "mots": "pansement|compresse",
+  "serie": 1
+ },
+ {
+  "key": "plante",
+  "nom": "Plante",
+  "rayon": "Divers",
+  "mots": "plante|terreau",
+  "serie": 1
+ },
+ {
+  "key": "lardons",
+  "nom": "Lardons",
+  "rayon": "Frais",
+  "mots": "lardon|bacon|poitrine",
+  "serie": 2
+ },
+ {
+  "key": "steak",
+  "nom": "Steak haché",
+  "rayon": "Frais",
+  "mots": "steak|boeuf|viande hachee|hache",
+  "serie": 2
+ },
+ {
+  "key": "saucisses",
+  "nom": "Saucisses",
+  "rayon": "Frais",
+  "mots": "saucisse|merguez|chipolata",
+  "serie": 2
+ },
+ {
+  "key": "cremefraiche",
+  "nom": "Crème fraîche",
+  "rayon": "Frais",
+  "mots": "\\bcreme\\b|creme fraiche|creme liquide|creme epaisse",
+  "serie": 2
+ },
+ {
+  "key": "tomate",
+  "nom": "Tomates fraîches",
+  "rayon": "Fruits & légumes",
+  "mots": "tomate",
+  "serie": 2
+ },
+ {
+  "key": "concombre",
+  "nom": "Concombre",
+  "rayon": "Fruits & légumes",
+  "mots": "concombre",
+  "serie": 2
+ },
+ {
+  "key": "haricotsverts",
+  "nom": "Haricots verts",
+  "rayon": "Fruits & légumes",
+  "mots": "haricots? verts?",
+  "serie": 2
+ },
+ {
+  "key": "mais",
+  "nom": "Maïs",
+  "rayon": "Fruits & légumes",
+  "mots": "\\bmais\\b",
+  "serie": 2
+ },
+ {
+  "key": "poire",
+  "nom": "Poire",
+  "rayon": "Fruits & légumes",
+  "mots": "poire",
+  "serie": 2
+ },
+ {
+  "key": "peche",
+  "nom": "Pêche",
+  "rayon": "Fruits & légumes",
+  "mots": "peche|abricot|nectarine",
+  "serie": 2
+ },
+ {
+  "key": "aubergine",
+  "nom": "Aubergine",
+  "rayon": "Fruits & légumes",
+  "mots": "aubergine",
+  "serie": 2
+ },
+ {
+  "key": "poireau",
+  "nom": "Poireau",
+  "rayon": "Fruits & légumes",
+  "mots": "poireau",
+  "serie": 2
+ },
+ {
+  "key": "cerises",
+  "nom": "Cerises",
+  "rayon": "Fruits & légumes",
+  "mots": "cerise",
+  "serie": 2
+ },
+ {
+  "key": "cornichons",
+  "nom": "Cornichons",
+  "rayon": "Épicerie salée",
+  "mots": "cornichon|olive",
+  "serie": 2
+ },
+ {
+  "key": "moutarde",
+  "nom": "Moutarde",
+  "rayon": "Épicerie salée",
+  "mots": "moutarde",
+  "serie": 2
+ },
+ {
+  "key": "bouillon",
+  "nom": "Bouillon",
+  "rayon": "Épicerie salée",
+  "mots": "bouillon|\\bcubes?\\b",
+  "serie": 2
+ },
+ {
+  "key": "fruitssecs",
+  "nom": "Fruits secs",
+  "rayon": "Épicerie salée",
+  "mots": "\\bnoix\\b|amande|noisette|fruits? secs?|pistache",
+  "serie": 2
+ },
+ {
+  "key": "alcool",
+  "nom": "Alcool fort",
+  "rayon": "Boissons",
+  "mots": "whisky|rhum|vodka|\\bgin\\b|pastis|spiritueux|digestif|liqueur",
+  "serie": 2
+ },
+ {
+  "key": "couches",
+  "nom": "Couches",
+  "rayon": "Hygiène",
+  "mots": "couche",
+  "serie": 2
+ },
+ {
+  "key": "wc",
+  "nom": "Produit WC",
+  "rayon": "Maison",
+  "mots": "\\bwc\\b|javel|detartrant|toilettes",
+  "serie": 2
+ },
+ {
+  "key": "adoucissant",
+  "nom": "Adoucissant",
+  "rayon": "Maison",
+  "mots": "adoucissant",
+  "serie": 2
+ },
+ {
+  "key": "scotch",
+  "nom": "Scotch",
+  "rayon": "Maison",
+  "mots": "scotch|ruban adhesif|adhesif",
+  "serie": 2
+ },
+ {
+  "key": "allumettes",
+  "nom": "Allumettes",
+  "rayon": "Maison",
+  "mots": "allumette|briquet",
+  "serie": 2
+ },
+ {
+  "key": "gants",
+  "nom": "Gants ménage",
+  "rayon": "Maison",
+  "mots": "\\bgants?\\b",
+  "serie": 2
+ },
+ {
+  "key": "fleurs",
+  "nom": "Fleurs",
+  "rayon": "Divers",
+  "mots": "fleur|bouquet",
+  "serie": 2
+ },
+ {
+  "key": "cahier",
+  "nom": "Cahier",
+  "rayon": "Divers",
+  "mots": "cahier|carnet|stylo|papeterie",
+  "serie": 2
+ }
+]

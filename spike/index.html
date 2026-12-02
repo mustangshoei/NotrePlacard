@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181715">
+<title>Spike Drive · Le Carnet Commun</title>
+<!--
+  Page JETABLE (Phase 0). But : mesurer ce que le scope drive.file permet vraiment à deux comptes.
+  Protocole : docs/spike-drive.md. Aucun identifiant n'est écrit dans ce fichier :
+  ID client, clé API et numéro de projet sont saisis dans la page et restent dans ce navigateur.
+-->
+<style>
+:root{--bg:#181715;--card:#24221F;--line:#36332E;--txt:#F4F1EA;--sub:#A8A298;--ocre:#E09F3E;--sauge:#6BA392;--terra:#D95D39;--field:#1D1C19;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font:500 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 60px}
+h1{font:600 26px/1.2 Georgia,serif;margin:8px 0 4px}
+h1 em{color:var(--ocre);font-weight:500}
+h2{font:600 19px/1.25 Georgia,serif;margin:0 0 2px;color:var(--ocre)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
+.help{color:var(--sub);font-size:13.5px;margin:4px 0 10px}
+code{background:#0F0E0D;border-radius:5px;padding:0 5px;font-size:.92em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.step{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 14px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.step .hint{font-size:13px;color:var(--sub)}
+@media (max-width:640px){.step{grid-template-columns:1fr}}
+button{font:inherit;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #47433C;background:var(--field);color:var(--txt);cursor:pointer;font-weight:700;text-align:left}
+button.primary{background:var(--ocre);color:#1A1712;border-color:var(--ocre)}
+button:disabled{opacity:.45;cursor:progress}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub);font-weight:700;flex:1;min-width:220px}
+input{font:inherit;min-height:44px;padding:8px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--txt);width:100%}
+.seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:99px}
+.seg button{border:0;border-radius:99px;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--sauge);color:#10201B}
+.status{font-size:13px;color:var(--sub)}
+.ids{font:12.5px ui-monospace,Consolas,monospace;color:var(--sub);word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
+th{color:var(--sub)}
+td.ok{color:#8FC5B4;font-weight:800}td.ko{color:#F08A68;font-weight:800}
+#log{font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:45vh;overflow:auto;background:#0F0E0D;border-radius:12px;padding:10px;margin:0}
+#log .ok{color:#8FC5B4}#log .ko{color:#F08A68}#log .info{color:#CFC9BC}
+textarea{width:100%;min-height:180px;font:12px ui-monospace,Consolas,monospace;background:#0F0E0D;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+</head>
+<body>
+<main>
+  <h1>Spike Drive <em>· Le Carnet Commun</em></h1>
+  <p class="help">Page jetable : on vérifie ce que le scope <code>drive.file</code> permet vraiment à deux. Suis l'ordre de <code>docs/spike-drive.md</code> — l'ordre compte, car un accès accordé par le Picker ne se « reprend » pas.</p>
+
+  <section>
+    <h2>0 · Réglages et connexion</h2>
+    <p class="help">Les trois valeurs viennent de la console Google Cloud (<code>docs/google-cloud.md</code>). Elles restent dans ce navigateur.</p>
+    <div class="row">
+      <label>ID client OAuth (Web)<input id="clientId" placeholder="1234-abcd.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+      <label>Clé API (Picker)<input id="apiKey" placeholder="AIza…" autocomplete="off" spellcheck="false"></label>
+      <label>Numéro du projet<input id="appId" placeholder="123456789012" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div class="row"><button type="button" id="copyCfg">Copier un lien avec ces réglages</button><span class="status">pour l'autre profil ou le téléphone : plus rien à retaper.</span></div>
+    <div class="row">
+      <span class="status">Dans ce navigateur, je suis le compte :</span>
+      <div class="seg" role="group" aria-label="Rôle de ce navigateur">
+        <button type="button" data-role="A" aria-pressed="false">A · crée</button>
+        <button type="button" data-role="B" aria-pressed="false">B · rejoint</button>
+      </div>
+    </div>
+    <div class="step"><button class="primary" data-run="T0">T0 · Se connecter à Google</button><span class="hint" id="who">Pas connecté.</span></div>
+    <p class="ids" id="ids"></p>
+  </section>
+
+  <section>
+    <h2>Compte A · créer et partager</h2>
+    <div class="step"><button data-run="A1">A1 · Créer le carnet de test</button><span class="hint">Crée le dossier, <code>carnet.json</code>, <code>photos/a-1.jpg</code>, <code>illustrations/test-a.svg</code>.</span></div>
+    <div class="row" id="joinBox" hidden>
+      <label>Lien d'invitation à envoyer à B<input id="joinOut" readonly></label>
+      <button type="button" id="copyJoin">Copier</button>
+      <a id="driveLink" class="status" target="_blank" rel="noopener noreferrer">Ouvrir le dossier dans Drive</a>
+    </div>
+    <div class="step">
+      <div class="row" style="margin:0"><label style="min-width:0">E-mail de B (facultatif)<input id="shareEmail" type="email" autocomplete="off" placeholder="sinon, partage à la main dans Drive"></label></div>
+      <span class="hint"><button data-run="A2">A2 · Partager le dossier en écriture avec B</button> — teste si l'appli peut partager elle-même. Sinon : clic droit sur le dossier dans Drive → Partager → B en « Éditeur ».</span>
+    </div>
+    <div class="step"><button data-run="A3">A3 · Tout relire (après le tour de B)</button><span class="hint">A voit-il les fichiers créés par B ? Les écritures de B dans <code>carnet.json</code> ?</span></div>
+    <div class="step">
+      <div class="row" style="margin:0"><label style="min-width:0">ID d'un fichier créé par B (facultatif)<input id="otherId" autocomplete="off" spellcheck="false" placeholder="affiché chez B après B5"></label></div>
+      <span class="hint"><button data-run="A4">A4 · Modifier le fichier créé par B</button> — si A3 ne le voit pas, colle son ID ici pour tester l'accès direct.</span>
+    </div>
+    <div class="step"><button data-run="A5">A5 · Ajouter une photo plus tard</button><span class="hint">Crée <code>photos/a-2.jpg</code> après que B a rejoint. B vérifiera avec B7.</span></div>
+  </section>
+
+  <section>
+    <h2>Compte B · rejoindre</h2>
+    <div class="row">
+      <label>Lien d'invitation reçu de A<input id="joinIn" autocomplete="off" spellcheck="false" placeholder="…/spike/#folder=…&carnet=…"></label>
+      <button type="button" id="useJoin">Utiliser ce lien</button>
+    </div>
+    <div class="step"><button data-run="B0">B0 · Tester l'accès AVANT tout Picker</button><span class="hint">Le partage Drive suffit-il, sans Picker ? (attendu : non, 404)</span></div>
+    <div class="step"><button data-run="B1">B1 · Choisir le DOSSIER dans le Picker</button><span class="hint">Choisis uniquement le dossier. Introuvable ? tape « spike » dans la recherche du Picker.</span></div>
+    <div class="step"><button data-run="B6">B6 · Choisir carnet.json via le lien (Picker pré-filtré)</button><span class="hint">Le Picker ne montre que <code>carnet.json</code> : sélectionne-le. C'est le futur « Rejoindre le carnet ».</span></div>
+    <div class="step"><button data-run="B2">B2 · Choisir des fichiers dans le dossier</button><span class="hint">Multi-sélection : entre dans <code>photos/</code> et choisis <code>a-1.jpg</code> (et ce que tu veux d'autre).</span></div>
+    <div class="step"><button data-run="B3">B3 · Lire carnet.json</button><span class="hint"></span></div>
+    <div class="step"><button data-run="B4">B4 · Écrire dans carnet.json</button><span class="hint">Ajoute un enregistrement signé par ce compte (utilisable aussi par A).</span></div>
+    <div class="step"><button data-run="B5">B5 · Créer des fichiers dans le dossier</button><span class="hint"><code>note-b.txt</code> à la racine et <code>photos/b-1.jpg</code>.</span></div>
+    <div class="step"><button data-run="B7">B7 · Relister le dossier (après A5)</button><span class="hint">B voit-il <code>a-2.jpg</code>, créée après son Picker ?</span></div>
+  </section>
+
+  <section>
+    <h2>Les deux · concurrence, changements, jeton</h2>
+    <div class="step"><button data-run="C1">C1 · Écriture conditionnelle (If-Match)</button><span class="hint">Un seul compte suffit. Teste v3 et v2 : une écriture avec une version périmée est-elle refusée (412) ?</span></div>
+    <div class="step"><button data-run="C2">C2 · Course simulée (2 appareils dans cette page)</button><span class="hint">Un seul compte suffit. Vérifie la stratégie « relire, fusionner, réécrire ».</span></div>
+    <div class="step"><button data-run="C3">C3 · Course réelle à la minute pile</button><span class="hint">A et B cliquent dans la même minute, avant la seconde 40. Dure ~1 min 30. <span id="raceInfo"></span></span></div>
+    <div class="step"><button data-run="D1" id="pollBtn">D1 · Sonder toutes les 10 s (marche / arrêt)</button><span class="hint">Laisse tourner, fais écrire l'autre (B4), puis arrête pour enregistrer. <span id="pollInfo"></span></span></div>
+    <div class="step"><div class="row" style="margin:0"><button data-run="D2a">D2 · Démarrer le suivi</button><button data-run="D2b">… lire les changements</button></div><span class="hint">Démarre, fais écrire l'autre, puis lis. <code>changes.list</code> voit-il les modifs de l'autre ?</span></div>
+    <div class="step"><button data-run="T1">T1 · Renouveler le jeton sans fenêtre</button><span class="hint">À faire de préférence après 1 h (jeton expiré). Note si une fenêtre s'est ouverte.</span></div>
+  </section>
+
+  <section>
+    <h2>Rapport</h2>
+    <p class="help">À la fin, chacun clique « Copier le rapport » et le colle à Claude. Ni jeton ni e-mail dedans.</p>
+    <div class="row"><button class="primary" type="button" id="copyReport">Copier le rapport</button><button type="button" id="reset">Tout oublier (ce navigateur)</button></div>
+    <table><thead><tr><th>Rôle</th><th>Test</th><th>OK ?</th><th>Détail</th></tr></thead><tbody id="results"></tbody></table>
+    <textarea id="reportOut" readonly hidden aria-label="Rapport"></textarea>
+  </section>
+
+  <section>
+    <h2>Journal</h2>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<script>
+"use strict";
+const SCOPE = "https://www.googleapis.com/auth/drive.file";
+const FOLDER = "application/vnd.google-apps.folder";
+const JSON_MIME = "application/json";
+const G = "https://www.googleapis.com";
+const ALL = "supportsAllDrives=true";
+const META = "id,name,mimeType,version,headRevisionId,modifiedTime,lastModifyingUser(me),capabilities(canEdit),parents,size";
+const SAMPLE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#EFE6D4"/><g stroke="#3A2F25" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path fill="none" d="m20 28 8-14M44 28l-8-14"/><path fill="#D9A867" d="M10 28h44l-5 25a3 3 0 0 1-3 2H18a3 3 0 0 1-3-2z"/><path fill="none" d="M23 35v13M32 35v13M41 35v13"/></g></svg>';
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sleepUntil = t => sleep(Math.max(0, t - Date.now()));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const hhmm = t => new Date(t).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+const readStore = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+const S = readStore("spike:state", {});      // réglages, rôle, IDs connus
+const R = readStore("spike:results", {});    // résultats par rôle:test
+S.ids = S.ids || {};
+function persist(){
+  try{ localStorage.setItem("spike:state", JSON.stringify(S)); localStorage.setItem("spike:results", JSON.stringify(R)); }catch(e){}
+  renderIds();
+}
+
+/* ---------- Journal et résultats ---------- */
+function log(msg, cls="info"){
+  const line = document.createElement("div");
+  line.className = cls;
+  line.textContent = `${hhmm(Date.now())}  ${msg}`;
+  $("#log").prepend(line);
+}
+function record(id, ok, detail){
+  const role = S.role || "?";
+  R[`${role}:${id}`] = {id, role, ok, detail, at:new Date().toISOString()};
+  persist(); renderResults();
+  log(`${id} ${ok ? "✅" : "❌"} ${detail}`, ok ? "ok" : "ko");
+}
+function renderResults(){
+  const rows = Object.values(R).sort((a,b)=>a.at.localeCompare(b.at));
+  const tb = $("#results");
+  tb.textContent = "";
+  rows.forEach(r=>{
+    const tr = document.createElement("tr");
+    [r.role, r.id, r.ok ? "oui" : "non", r.detail].forEach((v,n)=>{
+      const td = document.createElement("td");
+      td.textContent = v;
+      if(n===2) td.className = r.ok ? "ok" : "ko";
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+function renderIds(){
+  const names = {folder:"dossier", carnet:"carnet.json", photos:"photos/", illus:"illustrations/"};
+  $("#ids").textContent = "IDs connus : " + Object.entries(names).map(([k,l])=>`${l} ${S.ids[k] ? "✓" : "—"}`).join(" · ");
+}
+function reportMd(){
+  const rows = Object.values(R).sort((a,b)=>a.at.localeCompare(b.at))
+    .map(r=>`| ${r.role} | ${r.id} | ${r.ok ? "✅" : "❌"} | ${String(r.detail).replace(/\|/g,"/").replace(/\n/g," ")} | ${r.at.slice(11,19)} |`);
+  return `### Spike Drive — navigateur du compte ${S.role || "?"} — ${new Date().toLocaleString("fr-FR")}\n` +
+    `Navigateur : ${navigator.userAgent}\n\n| Rôle | Test | OK ? | Détail | Heure (UTC) |\n|---|---|---|---|---|\n${rows.join("\n")}\n`;
+}
+
+/* ---------- Connexion (Google Identity Services, modèle « jeton ») ---------- */
+let token = "", tokenExp = 0, tokenClient = null, tokenClientFor = "", pending = null;
+const libsReady = () => !!(window.google?.accounts?.oauth2 && window.gapi);
+async function waitLibs(){
+  for(let i = 0; i < 50 && !libsReady(); i++) await sleep(200);
+  if(!libsReady()) throw new Error("Bibliothèques Google non chargées (réseau ? bloqueur de pub ?)");
+}
+function ensureTokenClient(){
+  if(tokenClient && tokenClientFor === S.clientId) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id:S.clientId, scope:SCOPE,
+    callback: r => { const p = pending; pending = null; if(!p) return; r.error ? p.reject(new Error(r.error_description || r.error)) : p.resolve(r); },
+    error_callback: e => { const p = pending; pending = null; p?.reject(new Error(e?.message || e?.type || "fenêtre fermée")); }
+  });
+  tokenClientFor = S.clientId;
+}
+async function requestToken(prompt){
+  ensureTokenClient();
+  const r = await new Promise((resolve, reject)=>{
+    pending = {resolve, reject};
+    tokenClient.requestAccessToken(prompt === undefined ? {} : {prompt});
+  });
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) throw new Error("drive.file n'a pas été accordé (case décochée à l'autorisation ?)");
+  token = r.access_token;
+  tokenExp = Date.now() + Number(r.expires_in) * 1000;
+  return r;
+}
+
+/* ---------- Appels Drive (REST, fetch) ---------- */
+async function api(method, path, {body, headers={}, as}={}){
+  if(!token || Date.now() > tokenExp - 30000) throw new Error("Pas de jeton valide : clique « T0 · Se connecter » (ou T1).");
+  const res = await fetch(path.startsWith("http") ? path : G + path, {method, body, cache:"no-store", headers:{Authorization:`Bearer ${token}`, ...headers}});
+  const etag = res.headers.get("ETag");
+  if(!res.ok){
+    let msg = res.statusText;
+    try{ msg = (await res.json()).error?.message || msg; }catch(e){}
+    const err = new Error(`HTTP ${res.status} — ${msg}`);
+    err.status = res.status;
+    throw err;
+  }
+  if(as === "blob") return {data:await res.blob(), status:res.status, etag};
+  const text = await res.text();
+  let data = text;
+  try{ data = text ? JSON.parse(text) : null; }catch(e){}
+  return {data, status:res.status, etag};
+}
+const createFolder = async (name, parent) => (await api("POST", `/drive/v3/files?${ALL}&fields=${META}`, {
+  headers:{"Content-Type":JSON_MIME}, body:JSON.stringify({name, mimeType:FOLDER, ...(parent ? {parents:[parent]} : {})})})).data;
+async function createFile(name, parent, mime, content){
+  const b = "spike" + uid();
+  const meta = JSON.stringify({name, mimeType:mime, parents:[parent]});
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n`, content, `\r\n--${b}--`]);
+  return (await api("POST", `/upload/drive/v3/files?uploadType=multipart&${ALL}&fields=${META}`, {headers:{"Content-Type":`multipart/related; boundary=${b}`}, body})).data;
+}
+const updateContent = (id, mime, content, headers={}) =>
+  api("PATCH", `/upload/drive/v3/files/${id}?uploadType=media&${ALL}&fields=${META}`, {headers:{"Content-Type":mime, ...headers}, body:content});
+const getMeta = async id => (await api("GET", `/drive/v3/files/${id}?${ALL}&fields=${META}`)).data;
+const readContent = async (id, as) => (await api("GET", `/drive/v3/files/${id}?alt=media&${ALL}`, {as})).data;
+async function listChildren(folderId){
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  return (await api("GET", `/drive/v3/files?q=${q}&${ALL}&includeItemsFromAllDrives=true&pageSize=200&fields=files(${META})`)).data.files || [];
+}
+const failText = e => e.status ? `HTTP ${e.status}` : e.message;
+async function attempt(fn){ try{ return {ok:true, v:await fn()}; }catch(e){ return {ok:false, e}; } }
+function needIds(...keys){
+  const missing = keys.filter(k=>!S.ids[k]);
+  if(missing.length) throw new Error(`ID manquant (${missing.join(", ")}) : A doit faire A1, B doit coller le lien d'invitation.`);
+}
+
+/* ---------- Petits contenus de test ---------- */
+function tinyJpeg(label){
+  const c = document.createElement("canvas");
+  c.width = c.height = 240;
+  const x = c.getContext("2d");
+  x.fillStyle = "#EFE6D4"; x.fillRect(0, 0, 240, 240);
+  x.fillStyle = "#3A2F25"; x.font = "bold 72px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(label, 120, 124);
+  return new Promise(r => c.toBlob(r, "image/jpeg", .8));
+}
+const sampleCarnet = () => ({version:1, spike:true, createdAt:Date.now(), records:[{id:uid(), by:S.role || "?", text:"créé par A", at:Date.now()}]});
+/* fusion par enregistrement : union des id, le plus récent gagne */
+function merge(a, b){
+  const map = new Map();
+  for(const r of [...(b.records || []), ...(a.records || [])]){
+    const cur = map.get(r.id);
+    if(!cur || (r.at || 0) >= (cur.at || 0)) map.set(r.id, r);
+  }
+  return {...b, ...a, records:[...map.values()].sort((x,y)=>(x.at || 0) - (y.at || 0))};
+}
+
+/* ---------- Picker ---------- */
+async function loadPicker(){
+  await waitLibs();
+  if(!window.google?.picker) await new Promise((res, rej)=>gapi.load("picker", {callback:res, onerror:()=>rej(new Error("Picker non chargé"))}));
+}
+async function pick(mode){
+  if(!S.apiKey || !S.appId) throw new Error("Renseigne la clé API et le numéro du projet.");
+  await loadPicker();
+  const P = google.picker;
+  return new Promise((resolve, reject)=>{
+    const b = new P.PickerBuilder()
+      .setOAuthToken(token).setDeveloperKey(S.apiKey).setAppId(S.appId).setLocale("fr")
+      .enableFeature(P.Feature.SUPPORT_DRIVES)
+      .setCallback(d=>{
+        const action = d[P.Response.ACTION];
+        if(action === P.Action.PICKED) resolve(d[P.Response.DOCUMENTS].map(x=>({id:x[P.Document.ID], name:x[P.Document.NAME], mimeType:x[P.Document.MIME_TYPE]})));
+        else if(action === P.Action.CANCEL) resolve([]);
+      });
+    if(mode === "folder"){
+      b.setTitle("Choisis le dossier « Le Carnet Commun — spike »")
+        .addView(new P.DocsView(P.ViewId.FOLDERS).setSelectFolderEnabled(true).setLabel("Dossiers"))
+        .addView(new P.DocsView().setMimeTypes(FOLDER).setSelectFolderEnabled(true).setOwnedByMe(false).setLabel("Partagés avec moi"))
+        .addView(new P.DocsView().setEnableDrives(true).setIncludeFolders(true).setSelectFolderEnabled(true).setLabel("Disques partagés"));
+    } else if(mode === "files"){
+      if(!S.ids.folder) return reject(new Error("Fais d'abord B1 (ou colle le lien) pour connaître le dossier."));
+      b.setTitle("Choisis des fichiers du carnet").enableFeature(P.Feature.MULTISELECT_ENABLED)
+        .addView(new P.DocsView().setParent(S.ids.folder).setIncludeFolders(true).setMode(P.DocsViewMode.LIST));
+    } else if(mode === "fileIds"){
+      const v = new P.DocsView();
+      if(typeof v.setFileIds !== "function") return reject(new Error("setFileIds n'existe pas dans cette version du Picker"));
+      v.setFileIds(S.ids.carnet);
+      v.setMode(P.DocsViewMode.LIST);
+      b.setTitle("Rejoindre le carnet : sélectionne carnet.json").addView(v);
+    }
+    b.build().setVisible(true);
+  });
+}
+
+/* Ce que l'appli voit du dossier, à l'instant */
+async function probeAll(){
+  const parts = [], names = [];
+  const kids = await attempt(()=>listChildren(S.ids.folder));
+  if(kids.ok){
+    kids.v.forEach(k=>names.push(k.name));
+    parts.push(`racine : ${kids.v.length} visible(s) [${kids.v.map(k=>k.name).join(", ") || "rien"}]`);
+    const car = kids.v.find(k=>k.name === "carnet.json");
+    if(car && !S.ids.carnet) S.ids.carnet = car.id;
+    for(const [k, n] of [["photos","photos"],["illus","illustrations"]]){
+      const f = kids.v.find(x=>x.name === n && x.mimeType === FOLDER);
+      if(f && !S.ids[k]) S.ids[k] = f.id;
+    }
+    persist();
+  } else parts.push(`lister la racine ✗ (${failText(kids.e)})`);
+  for(const [k, n] of [["photos","photos"],["illus","illustrations"]]){
+    if(!S.ids[k]) continue;
+    const g = await attempt(()=>listChildren(S.ids[k]));
+    if(g.ok){ g.v.forEach(x=>names.push(`${n}/${x.name}`)); parts.push(`${n}/ : ${g.v.length} [${g.v.map(x=>x.name).join(", ") || "rien"}]`); }
+    else parts.push(`lister ${n}/ ✗ (${failText(g.e)})`);
+  }
+  let carnetOk = false;
+  if(S.ids.carnet){
+    const c = await attempt(()=>readContent(S.ids.carnet));
+    carnetOk = c.ok;
+    parts.push(c.ok ? `carnet.json lisible (${c.v?.records?.length ?? "?"} enregistrements)` : `carnet.json ✗ (${failText(c.e)})`);
+  }
+  return {text:parts.join(" · "), names, carnetOk};
+}
+
+/* ---------- Tests ---------- */
+const TESTS = {
+  async T0(){
+    if(!S.clientId) throw new Error("Renseigne d'abord l'ID client.");
+    if(!S.role) throw new Error("Choisis d'abord le rôle de ce navigateur (A ou B).");
+    await waitLibs();
+    const t0 = performance.now();
+    await requestToken();
+    const ms = Math.round(performance.now() - t0);
+    const me = await attempt(()=>api("GET", "/drive/v3/about?fields=user(displayName)"));
+    $("#who").textContent = `Connecté${me.ok ? " : " + me.v.data.user.displayName : ""} · jeton valable jusqu'à ${hhmm(tokenExp)}`;
+    record("T0", true, `connexion OK, drive.file accordé (${ms} ms, popup comprise)`);
+  },
+
+  async A1(){
+    const stamp = new Date().toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"});
+    const root = await createFolder(`Le Carnet Commun — spike ${stamp}`);
+    const carnet = await createFile("carnet.json", root.id, JSON_MIME, JSON.stringify(sampleCarnet(), null, 1));
+    const photos = await createFolder("photos", root.id);
+    const illus = await createFolder("illustrations", root.id);
+    const jpg = await tinyJpeg("A");
+    await createFile("a-1.jpg", photos.id, "image/jpeg", jpg);
+    await createFile("test-a.svg", illus.id, "image/svg+xml", SAMPLE_SVG);
+    S.ids = {folder:root.id, carnet:carnet.id, photos:photos.id, illus:illus.id};
+    persist(); showJoin();
+    record("A1", true, `dossier + carnet.json + photos/a-1.jpg (${jpg.size} octets) + illustrations/test-a.svg créés`);
+  },
+  async A2(){
+    needIds("folder");
+    const email = $("#shareEmail").value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Saisis l'e-mail de B (ou partage à la main dans Drive et passe A2).");
+    await api("POST", `/drive/v3/files/${S.ids.folder}/permissions?${ALL}&sendNotificationEmail=true`, {
+      headers:{"Content-Type":JSON_MIME}, body:JSON.stringify({type:"user", role:"writer", emailAddress:email})});
+    record("A2", true, "dossier partagé en écriture par l'appli elle-même (drive.file)");
+  },
+  async A3(){
+    needIds("folder", "carnet");
+    const p = await probeAll();
+    const seesB = p.names.some(n=>/note-b\.txt|b-1\.jpg/.test(n));
+    record("A3a", seesB, `fichiers créés par B visibles par l'appli chez A : ${seesB ? "oui" : "non"} · ${p.text}`);
+    const c = await readContent(S.ids.carnet);
+    const fromB = (c.records || []).filter(r=>r.by === "B").length;
+    record("A3b", fromB > 0, `enregistrements écrits par B dans carnet.json : ${fromB}`);
+  },
+  async A4(){
+    needIds("folder");
+    let id = $("#otherId").value.trim();
+    if(!id){
+      const kids = await attempt(()=>listChildren(S.ids.folder));
+      id = kids.ok ? kids.v.find(k=>k.name === "note-b.txt")?.id : "";
+    }
+    if(!id) return record("A4", false, "note-b.txt invisible dans la liste et aucun ID collé : impossible de la modifier");
+    const r = await attempt(()=>updateContent(id, "text/plain", `Créé par B, modifié par A à ${hhmm(Date.now())}`));
+    record("A4", r.ok, r.ok ? "fichier créé par B modifié par l'appli chez A" : `modification refusée (${failText(r.e)})`);
+  },
+  async A5(){
+    needIds("photos");
+    await createFile("a-2.jpg", S.ids.photos, "image/jpeg", await tinyJpeg("A2"));
+    record("A5", true, "photos/a-2.jpg créée après l'arrivée de B");
+  },
+
+  async B0(){
+    needIds("folder", "carnet");
+    const out = [];
+    for(const [k, id] of Object.entries(S.ids)){
+      if(!id) continue;
+      const r = await attempt(()=>getMeta(id));
+      out.push(`${k} ${r.ok ? "accessible" : failText(r.e)}`);
+    }
+    const c = await attempt(()=>readContent(S.ids.carnet));
+    out.push(`lecture carnet.json ${c.ok ? "OK" : failText(c.e)}`);
+    record("B0", c.ok, `sans Picker → ${out.join(" · ")}`);
+  },
+  async B1(){
+    const docs = await pick("folder");
+    if(!docs.length) return log("Picker fermé sans choix.");
+    const f = docs[0];
+    if(f.mimeType !== FOLDER) throw new Error(`« ${f.name} » n'est pas un dossier.`);
+    if(S.ids.folder && S.ids.folder !== f.id) log("Attention : ce dossier n'est pas celui du lien d'invitation.", "ko");
+    S.ids.folder = f.id; persist();
+    const p = await probeAll();
+    const kids = p.names.length;
+    record("B1", kids >= 3 && p.carnetOk, `après choix du DOSSIER seul → ${p.text}`);
+  },
+  async B6(){
+    needIds("carnet");
+    const docs = await pick("fileIds");
+    if(!docs.length) return log("Picker fermé sans choix.");
+    const r = await attempt(()=>readContent(S.ids.carnet));
+    record("B6", r.ok, r.ok ? `carnet.json choisi via le lien → lisible (${r.v?.records?.length ?? "?"} enregistrements)` : `carnet.json toujours illisible (${failText(r.e)})`);
+  },
+  async B2(){
+    const docs = await pick("files");
+    if(!docs.length) return log("Picker fermé sans choix.");
+    const reads = [];
+    for(const d of docs){
+      if(d.mimeType === FOLDER){ reads.push(`${d.name}/ (dossier)`); continue; }
+      const r = await attempt(()=>readContent(d.id, "blob"));
+      reads.push(`${d.name} ${r.ok ? `lu (${r.v.size} o)` : failText(r.e)}`);
+    }
+    const p = await probeAll();
+    record("B2", reads.every(x=>!/HTTP/.test(x)), `choisis : ${reads.join(", ")} · ensuite → ${p.text}`);
+  },
+  async B3(){
+    needIds("carnet");
+    const c = await readContent(S.ids.carnet);
+    const m = await getMeta(S.ids.carnet);
+    record("B3", true, `carnet.json lu : ${c.records?.length ?? "?"} enregistrements, version ${m.version}, modifiable : ${m.capabilities?.canEdit ? "oui" : "non"}`);
+  },
+  async B4(){
+    needIds("carnet");
+    const before = await getMeta(S.ids.carnet);
+    const c = await readContent(S.ids.carnet);
+    c.records = c.records || [];
+    c.records.push({id:uid(), by:S.role || "?", text:`écrit par ${S.role || "?"} à ${hhmm(Date.now())}`, at:Date.now()});
+    const r = await updateContent(S.ids.carnet, JSON_MIME, JSON.stringify(c, null, 1));
+    record("B4", true, `écriture OK, version ${before.version} → ${r.data.version}`);
+  },
+  async B5(){
+    needIds("folder");
+    const out = [];
+    const a = await attempt(()=>createFile("note-b.txt", S.ids.folder, "text/plain", "Créé par B"));
+    out.push(a.ok ? "note-b.txt à la racine ✓" : `racine ✗ (${failText(a.e)})`);
+    if(a.ok){ $("#otherId").value = a.v.id; log(`ID de note-b.txt (à donner à A pour A4 si besoin) : ${a.v.id}`); }
+    if(S.ids.photos){
+      const b = await attempt(async ()=>createFile("b-1.jpg", S.ids.photos, "image/jpeg", await tinyJpeg("B")));
+      out.push(b.ok ? "photos/b-1.jpg ✓" : `photos/ ✗ (${failText(b.e)})`);
+    } else out.push("photos/ inconnu");
+    record("B5", out.every(x=>x.includes("✓")), out.join(" · "));
+  },
+  async B7(){
+    needIds("folder");
+    const p = await probeAll();
+    const sees = p.names.some(n=>n.endsWith("a-2.jpg"));
+    record("B7", sees, `a-2.jpg (créée après le Picker) visible : ${sees ? "oui" : "non"} · ${p.text}`);
+  },
+
+  async C1(){
+    needIds("carnet");
+    const id = S.ids.carnet, parts = [], versions = [];
+    const base = await readContent(id);
+    const body = () => JSON.stringify({...base, touchedAt:Date.now()}, null, 1);
+    const status = async fn => { const r = await attempt(fn); if(r.ok && r.v.data?.version) versions.push(r.v.data.version); return r.ok ? String(r.v.status) : String(r.e.status || r.e.message); };
+    /* v3 : l'en-tête ETag est-il lisible, et If-Match est-il respecté ? */
+    const g = await api("GET", `/drive/v3/files/${id}?${ALL}&fields=${META}`);
+    versions.push(g.data.version);
+    parts.push(`v3 ETag lisible : ${g.etag ? "oui" : "non"}`);
+    if(g.etag){
+      const fresh = await status(()=>updateContent(id, JSON_MIME, body(), {"If-Match":g.etag}));
+      const stale = await status(()=>updateContent(id, JSON_MIME, body(), {"If-Match":g.etag}));
+      parts.push(`v3 If-Match frais → ${fresh}, périmé → ${stale}`);
+    }
+    parts.push(`v3 If-Match bidon → ${await status(()=>updateContent(id, JSON_MIME, body(), {"If-Match":'"bidon"'}))}`);
+    /* v2 : etag dans le corps de la réponse */
+    const g2 = await attempt(()=>api("GET", `/drive/v2/files/${id}?${ALL}&fields=etag,version`));
+    if(!g2.ok) parts.push(`v2 lecture ✗ (${failText(g2.e)})`);
+    else {
+      const e2 = g2.v.data?.etag;
+      parts.push(`v2 etag : ${e2 ? "oui" : "non"}`);
+      if(e2){
+        const put = () => api("PUT", `/upload/drive/v2/files/${id}?uploadType=media&${ALL}&fields=etag,version`, {headers:{"Content-Type":JSON_MIME, "If-Match":e2}, body:body()});
+        const fresh = await status(put), stale = await status(put);
+        parts.push(`v2 If-Match frais → ${fresh}, périmé → ${stale}`);
+      }
+    }
+    parts.push(`versions successives : ${versions.join(" → ")}`);
+    record("C1", /périmé → 412/.test(parts.join(" ")), parts.join(" · "));
+  },
+  async C2(){
+    needIds("carnet");
+    const id = S.ids.carnet;
+    const baseMeta = await getMeta(id), base = await readContent(id);
+    const rec1 = {id:uid(), by:S.role || "?", text:"appareil 1 (simulé)", at:Date.now()};
+    const rec2 = {id:uid(), by:S.role || "?", text:"appareil 2 (simulé)", at:Date.now() + 1};
+    const local1 = {...base, records:[...(base.records || []), rec1]};
+    const local2 = {...base, records:[...(base.records || []), rec2]};
+    await updateContent(id, JSON_MIME, JSON.stringify(local2, null, 1));          // l'appareil 2 écrit en premier
+    const now = await getMeta(id);                                                // l'appareil 1 vérifie avant d'écrire
+    const changed = now.version !== baseMeta.version;
+    const toPush = changed ? merge(local1, await readContent(id)) : local1;
+    await updateContent(id, JSON_MIME, JSON.stringify(toPush, null, 1));
+    const fin = await readContent(id);
+    const has1 = fin.records.some(r=>r.id === rec1.id), has2 = fin.records.some(r=>r.id === rec2.id);
+    record("C2", has1 && has2, `changement distant détecté avant écriture : ${changed ? "oui" : "non"} (version ${baseMeta.version} → ${now.version}) · au final : appareil 1 ${has1 ? "✓" : "✗"}, appareil 2 ${has2 ? "✓" : "✗"}`);
+  },
+  async C3(){
+    needIds("carnet");
+    const id = S.ids.carnet;
+    const now = Date.now();
+    if(new Date(now).getSeconds() > 40) throw new Error("Trop tard dans cette minute : recliquez ensemble avant la seconde 40.");
+    const go = Math.ceil(now / 60000) * 60000;
+    const race = new Date(go).toISOString().slice(11, 16);
+    $("#raceInfo").textContent = `Écriture prévue à ${hhmm(go)}.`;
+    log(`C3 : écriture naïve prévue à ${hhmm(go)}. L'autre compte doit afficher la même heure.`);
+    await sleepUntil(go - 5000);
+    let local = await readContent(id);
+    const mine = {id:uid(), by:S.role || "?", text:`course ${race}`, race, at:Date.now()};
+    local = {...local, records:[...(local.records || []), mine]};
+    await sleepUntil(go);
+    await updateContent(id, JSON_MIME, JSON.stringify(local, null, 1));            // écriture naïve, sans verrou
+    let repairs = 0;
+    for(const t of [10000, 20000, 30000]){                                        // sondage + réparation
+      await sleepUntil(go + t);
+      const remote = await readContent(id);
+      if(!(remote.records || []).some(r=>r.id === mine.id)){
+        repairs++;
+        local = merge(local, remote);
+        await updateContent(id, JSON_MIME, JSON.stringify(local, null, 1));
+        log(`C3 : mon enregistrement avait été écrasé → fusion et réécriture n°${repairs}`, "ko");
+      } else local = merge(local, remote);
+    }
+    await sleepUntil(go + 45000);
+    const fin = await readContent(id);
+    const meOk = fin.records.some(r=>r.id === mine.id);
+    const other = fin.records.filter(r=>r.race === race && r.by !== (S.role || "?")).length;
+    $("#raceInfo").textContent = "";
+    record("C3", meOk && other > 0, `minute ${race} UTC · mon enregistrement présent : ${meOk ? "oui" : "non"} · celui de l'autre : ${other ? "oui" : "non"} · réparations faites ici : ${repairs}`);
+  },
+  async D1(){
+    if(poll.timer){
+      clearInterval(poll.timer); poll.timer = null;
+      $("#pollBtn").textContent = "D1 · Sonder toutes les 10 s (marche / arrêt)";
+      const other = poll.hits.filter(h=>h.who === "l'autre");
+      const lags = other.map(h=>h.lag), costs = poll.costs;
+      const avg = costs.length ? Math.round(costs.reduce((a,b)=>a + b, 0) / costs.length) : 0;
+      record("D1", other.length > 0, `${poll.hits.length} changement(s) détecté(s) dont ${other.length} par l'autre · délai écriture→détection max ${lags.length ? Math.max(...lags) : "—"} s · ${costs.length} sondages, ~${avg} ms chacun, aucun téléchargement`);
+      return;
+    }
+    needIds("carnet");
+    Object.assign(poll, {hits:[], costs:[], last:null});
+    $("#pollBtn").textContent = "D1 · Arrêter et enregistrer";
+    poll.timer = setInterval(pollOnce, 10000);
+    pollOnce();
+  },
+  async D2a(){
+    const r = await api("GET", `/drive/v3/changes/startPageToken?${ALL}`);
+    S.changesToken = r.data.startPageToken; persist();
+    log(`D2 : suivi démarré. Fais écrire l'autre compte (B4), puis « lire les changements ».`);
+  },
+  async D2b(){
+    if(!S.changesToken) throw new Error("Clique d'abord « D2 · Démarrer le suivi ».");
+    let tok = S.changesToken;
+    const all = [];
+    while(tok){
+      const r = await api("GET", `/drive/v3/changes?pageToken=${encodeURIComponent(tok)}&${ALL}&includeItemsFromAllDrives=true&spaces=drive&fields=nextPageToken,newStartPageToken,changes(fileId,removed,time,file(name,version,lastModifyingUser(me)))`);
+      all.push(...(r.data.changes || []));
+      if(r.data.newStartPageToken) S.changesToken = r.data.newStartPageToken;
+      tok = r.data.nextPageToken;
+    }
+    persist();
+    const onCarnet = all.filter(c=>c.fileId === S.ids.carnet);
+    const byOther = onCarnet.filter(c=>c.file && !c.file.lastModifyingUser?.me);
+    record("D2", byOther.length > 0, `${all.length} changement(s) listé(s), dont ${onCarnet.length} sur carnet.json (${byOther.length} par l'autre) · fichiers : ${[...new Set(all.map(c=>c.file?.name || c.fileId))].join(", ") || "aucun"}`);
+  },
+  async T1(){
+    const expired = !token || Date.now() > tokenExp;
+    const t0 = performance.now();
+    await requestToken("");
+    const ms = Math.round(performance.now() - t0);
+    $("#who").textContent = `Connecté · jeton valable jusqu'à ${hhmm(tokenExp)}`;
+    record("T1", true, `jeton renouvelé avec prompt vide en ${ms} ms (ancien jeton ${expired ? "expiré" : "encore valide"}) — à compléter : une fenêtre s'est-elle ouverte ?`);
+  }
+};
+
+const poll = {timer:null, hits:[], costs:[], last:null};
+async function pollOnce(){
+  try{
+    const t0 = performance.now();
+    const m = await getMeta(S.ids.carnet);
+    const ms = Math.round(performance.now() - t0);
+    poll.costs.push(ms);
+    if(poll.last !== null && m.version !== poll.last){
+      const who = m.lastModifyingUser?.me ? "moi" : "l'autre";
+      const lag = Math.round((Date.now() - Date.parse(m.modifiedTime)) / 1000);
+      poll.hits.push({who, lag});
+      log(`D1 : changement détecté (par ${who}) — version ${poll.last} → ${m.version}, ${lag} s après l'écriture`, "ok");
+    }
+    poll.last = m.version;
+    $("#pollInfo").textContent = `Dernier sondage ${hhmm(Date.now())} · version ${m.version} · ${ms} ms`;
+  }catch(e){ log(`D1 : sondage en échec (${e.message})`, "ko"); }
+}
+
+/* ---------- Lien d'invitation (et réglages publics : ID client, clé restreinte, numéro de projet) ---------- */
+const CFG_KEYS = {client:"clientId", key:"apiKey", app:"appId"};
+const cfgParams = () => Object.entries(CFG_KEYS).filter(([,k])=>S[k]).map(([p,k])=>[p, S[k]]);
+const here = p => `${location.origin}${location.pathname}#${new URLSearchParams(p)}`;
+function readCfg(p){
+  let n = 0;
+  for(const [param, k] of Object.entries(CFG_KEYS)){
+    const v = (p.get(param) || "").trim();
+    if(v && v !== S[k]){ S[k] = v; $("#" + k).value = v; n++; }
+  }
+  if(n){ persist(); log("Réglages lus depuis le lien.", "ok"); }
+}
+function showJoin(){
+  if(!S.ids.folder || !S.ids.carnet) return;
+  $("#joinOut").value = here([...Object.entries(S.ids).filter(([,v])=>v), ...cfgParams()]);
+  $("#driveLink").href = `https://drive.google.com/drive/folders/${S.ids.folder}`;
+  $("#joinBox").hidden = false;
+}
+function useJoin(text){
+  const hash = String(text || "").split("#")[1] || "";
+  const p = new URLSearchParams(hash);
+  readCfg(p);
+  if(!p.get("folder") || !p.get("carnet")) throw new Error("Ce lien ne contient pas folder= et carnet=.");
+  S.ids = {folder:p.get("folder"), carnet:p.get("carnet"), photos:p.get("photos") || "", illus:p.get("illus") || ""};
+  persist();
+  log("Lien d'invitation lu : IDs du carnet enregistrés.", "ok");
+}
+
+/* ---------- Branchements ---------- */
+const setRole = r => { S.role = r; persist(); document.querySelectorAll("[data-role]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.role === r))); };
+for(const k of ["clientId", "apiKey", "appId"]){
+  $("#" + k).value = S[k] || "";
+  $("#" + k).addEventListener("change", e => { S[k] = e.target.value.trim(); persist(); });
+}
+document.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click", ()=>setRole(b.dataset.role)));
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-run]");
+  if(!b) return;
+  const id = b.dataset.run;
+  if(id !== "D1") b.disabled = true;
+  log(`${id} : en cours…`);
+  try{ await TESTS[id](); }
+  catch(err){ record(id, false, err.message || String(err)); }
+  finally{ b.disabled = false; }
+});
+$("#copyJoin").addEventListener("click", async ()=>{ try{ await navigator.clipboard.writeText($("#joinOut").value); log("Lien copié.", "ok"); }catch(e){ $("#joinOut").select(); } });
+$("#useJoin").addEventListener("click", ()=>{ try{ useJoin($("#joinIn").value); }catch(e){ log(e.message, "ko"); } });
+$("#copyCfg").addEventListener("click", async ()=>{
+  const url = here(cfgParams());
+  try{ await navigator.clipboard.writeText(url); log("Lien de réglages copié : ouvre-le dans l'autre profil ou sur le téléphone.", "ok"); }
+  catch(e){ log(`Copie impossible, voici le lien : ${url}`); }
+});
+$("#copyReport").addEventListener("click", async ()=>{
+  const md = reportMd(), out = $("#reportOut");
+  out.value = md; out.hidden = false;
+  try{ await navigator.clipboard.writeText(md); log("Rapport copié : colle-le à Claude.", "ok"); }catch(e){ out.select(); log("Copie automatique impossible : sélectionne le texte du rapport.", "ko"); }
+});
+$("#reset").addEventListener("click", ()=>{
+  const keep = {clientId:S.clientId, apiKey:S.apiKey, appId:S.appId, role:S.role};
+  Object.keys(S).forEach(k=>delete S[k]); Object.assign(S, keep, {ids:{}});
+  Object.keys(R).forEach(k=>delete R[k]);
+  persist(); renderResults(); $("#joinBox").hidden = true;
+  log("État local effacé (réglages conservés). Les fichiers Drive, eux, restent.");
+});
+
+if(location.hash.length > 1){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if(p.get("carnet")){ try{ useJoin(location.href); if(!S.role) setRole("B"); }catch(e){ log(e.message, "ko"); } }
+  else readCfg(p);
+  history.replaceState(null, "", location.pathname);   // un rechargement ne réécrase plus rien
+}
+if(S.role) setRole(S.role);
+renderIds(); renderResults(); showJoin();
+log("Prêt. Commence par les réglages, le rôle, puis T0.");
+</script>
+</body>
+</html>

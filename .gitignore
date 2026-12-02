@@ -1,0 +1,23 @@
+# Pas relu avant publication (dépôt public) : à ajouter seulement après vérification
+LISEZ-MOI.md
+
+# Dépendances et builds
+node_modules/
+dist/
+_site/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets et réglages locaux
+.env
+.env.*
+*.local
+.claude/settings.local.json
+
+# Fichiers système / OneDrive
+desktop.ini
+Thumbs.db
+.DS_Store
+~$*
