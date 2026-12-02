@@ -1,6 +1,6 @@
 {
   "//": "Identifiants PUBLICS du projet Google Cloud « carnet-commun » (voir docs/google-cloud.md). Aucun secret ici : la clé API est restreinte au site et au Picker.",
-  "clientId": "",
-  "apiKey": "",
+  "clientId": "177140417595-mv6fpngl998bh03tv0ufu4aae2aimt7i.apps.googleusercontent.com",
+  "apiKey": "AIzaSyAdov6VCz8PznUBMxhgIODPmxwyGVdCxsI",
   "appId": "177140417595"
 }
