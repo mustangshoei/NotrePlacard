@@ -76,7 +76,14 @@ export const LocalStore = {
   /* ---------- réglages de l'appareil (mode, carnet rejoint, état de synchro) ---------- */
   async loadSettings<T>(): Promise<T | null> {
     try { return ((await idbGet<T>(SETTINGS)) ?? null); }
-    catch { try { return JSON.parse(localStorage.getItem("carnet-commun:settings") || "null"); } catch { return null; } }
+    catch (e) {
+      /* repli localStorage ; s'il est vide, on ne fait PAS comme si c'était un premier lancement
+         (on proposerait de recréer un carnet) : on remonte l'erreur */
+      let fallback: T | null = null;
+      try { fallback = JSON.parse(localStorage.getItem("carnet-commun:settings") || "null"); } catch { /* rien */ }
+      if (fallback) return fallback;
+      throw e;
+    }
   },
   async saveSettings(s: unknown) {
     try { await idbSet(SETTINGS, structuredClone(s)); }

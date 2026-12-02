@@ -4,7 +4,10 @@ const NAME = "carnet-commun", STORE = "kv";
 let connection: Promise<IDBDatabase> | null = null;
 function conn() {
   connection ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const late = setTimeout(() => reject(new Error("Le stockage du navigateur (IndexedDB) ne répond pas. Ferme les autres onglets du carnet, puis recharge.")), 8000);
     const req = indexedDB.open(NAME, 1);
+    req.addEventListener("success", () => clearTimeout(late));
+    req.addEventListener("error", () => clearTimeout(late));
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

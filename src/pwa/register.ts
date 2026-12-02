@@ -6,8 +6,10 @@
  */
 type Notify = (msg: string, label?: string, action?: () => void) => void;
 
+let registered = false;
 export function registerServiceWorker(notify: Notify) {
-  if (!("serviceWorker" in navigator)) return;
+  if (registered || !("serviceWorker" in navigator)) return;
+  registered = true;
   let wanted = false, touched = false;
   const mark = () => { touched = true; };
   addEventListener("pointerdown", mark, { once: true, capture: true });
