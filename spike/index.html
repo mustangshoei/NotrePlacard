@@ -709,7 +709,10 @@ if(location.hash.length > 1){
 }
 if(S.role) setRole(S.role);
 renderIds(); renderResults(); showJoin();
-log("Prêt. Commence par les réglages, le rôle, puis T0.");
+if(location.protocol === "file:"){
+  log("Page ouverte comme fichier : Google refusera la connexion (origin=null). Ouvre https://mustangshoei.github.io/NotrePlacard/spike/", "ko");
+  $("#who").textContent = "⚠️ Ouvre la page en ligne, pas le fichier : https://mustangshoei.github.io/NotrePlacard/spike/";
+}else log("Prêt. Commence par les réglages, le rôle, puis T0.");
 </script>
 </body>
 </html>
