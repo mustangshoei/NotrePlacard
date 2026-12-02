@@ -902,7 +902,9 @@ function syncSheet(){
   const info = {
     ok:"Tout est à jour. Vos changements partent tout seuls, et ceux de l'autre arrivent toutes les 20 secondes environ.",
     syncing:"Synchronisation en cours…",
-    auth:"La connexion Google a expiré (elle dure une heure). Touche « Synchroniser maintenant » : une petite fenêtre Google s'ouvre et se referme.",
+    auth: Sync.redirectMode
+      ? "La connexion Google a expiré (elle dure une heure). Touche « Synchroniser maintenant » : tu passes une seconde par Google et tu reviens ici."
+      : "La connexion Google a expiré (elle dure une heure). Touche « Synchroniser maintenant » : une petite fenêtre Google s'ouvre et se referme.",
     offline:"Pas de réseau. Tout reste enregistré sur ce téléphone et partira dès le retour du réseau.",
     lost:Sync.message || "Le carnet n'est plus accessible depuis ce compte.",
     error:`La dernière synchro a échoué : ${Sync.message || "erreur inconnue"}. Rien n'est perdu : vos changements sont gardés ici.`,
@@ -957,11 +959,11 @@ function demoSheet(){
 }
 
 /* ---------- Accueil : créer, rejoindre, ou essayer ---------- */
-function welcomeSheet(invite = Sync.readInvite()){
+function welcomeSheet(invite = Sync.readInvite(), resumed = null){
   const ready = Sync.configured();
   /* Google se charge pendant qu'on lit l'accueil ; les boutons attendent qu'il soit prêt */
   const loading = ready ? Sync.prepare() : Promise.resolve();
-  let me = invite ? "elle" : "lui";
+  let me = resumed?.profile || (invite ? "elle" : "lui");
   const meField = `<div class="field"><span>Sur ce téléphone, je suis…</span><div class="seg" role="group" aria-label="Qui utilise ce téléphone" id="me">${["lui","elle"].map(p=>`<button type="button" class="${p}" data-me="${p}" aria-pressed="${p===me}">${p==="lui"?"Lui":"Elle"}</button>`).join("")}</div></div>`;
   const body = !ready
     ? `<p class="info">La connexion à Google n'est pas encore réglée dans cette version : seule la démo est disponible pour l'instant.</p>`
@@ -982,7 +984,7 @@ function welcomeSheet(invite = Sync.readInvite()){
     me = b.dataset.me;
     document.querySelectorAll("#me [data-me]").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.me===me)));
   });
-  if(ready && !Sync.googleReady){
+  if(ready && !Sync.googleReady && !Sync.redirectMode){
     const wait = [...document.querySelectorAll("#create,#join,#joinLink")];
     wait.forEach(b=>{ b.disabled = true; b.dataset.label = b.textContent; b.textContent = "Connexion à Google…"; });
     loading.then(()=>wait.forEach(b=>{ b.disabled = false; b.textContent = b.dataset.label; }))
@@ -1021,6 +1023,9 @@ function welcomeSheet(invite = Sync.readInvite()){
     await Sync.chooseDemo(); Sync.clearInviteFromUrl();
     closeSheet(); renderSync();
   });
+  /* retour de Google (téléphone) : on reprend là où on en était */
+  if(resumed?.promise) go(resumed.promise, resumed.kind==="create", resumed.kind==="create" ? "Création du carnet dans ton Drive…" : "Ouverture du choix des fichiers…");
+  else if(resumed?.error) fail(resumed.error);
 }
 
 function readySheet(shared){
@@ -1154,6 +1159,10 @@ export async function start(){
   renderShell();
   render();
   renderSync();
+  /* retour de Google après une redirection (téléphone) : reprendre la création ou la jonction */
+  const resumed = Sync.resume();
+  if(resumed && resumed.kind!=="sync"){ welcomeSheet(resumed.kind==="join" ? resumed.ids : null, resumed); return; }
+  if(resumed?.error) toast(resumed.error);
   /* premier lancement, ou lien d'invitation reçu */
   const invite = Sync.readInvite();
   if(invite && !(mode==="drive" && Sync.ids?.carnet===invite.carnet)) welcomeSheet(invite);

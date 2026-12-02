@@ -64,6 +64,46 @@ export function requestToken(first = false): Promise<string> {
   });
 }
 
+/* ---------- Connexion par redirection (téléphones) ----------
+ * Sur mobile, la fenêtre de connexion s'ouvre dans un nouvel onglet et le navigateur peut
+ * décharger l'onglet de l'appli pendant ce temps (vu sur Samsung Internet) : la réponse se perd.
+ * On redirige donc toute la page vers Google, qui la renvoie ici avec le jeton dans l'adresse.
+ */
+const OAUTH_KEY = "carnet-commun:oauth";
+/** Téléphone ou tablette : connexion par redirection plutôt que par fenêtre. */
+export const useRedirect = () => matchMedia("(pointer: coarse)").matches;
+const redirectUri = () => new URL("./", location.href).href.split("#")[0];
+
+/** Part chez Google. `prompt` : "consent" (première fois), "none" (silencieux), "" (normal). `pending` : l'action à reprendre au retour. */
+export function redirectForToken(prompt: "consent" | "none" | "", pending: unknown) {
+  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  sessionStorage.setItem(OAUTH_KEY, JSON.stringify({ state, pending }));
+  const p = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: redirectUri(), response_type: "token", scope: SCOPE, include_granted_scopes: "true", state });
+  if (prompt) p.set("prompt", prompt);
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${p}`);
+}
+
+export interface RedirectBack { pending: any; error?: string; silentFailed?: boolean }
+/** Au démarrage : récupère le jeton renvoyé par Google dans l'adresse (et l'efface de l'adresse). */
+export function takeTokenFromUrl(): RedirectBack | null {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has("access_token") && !h.has("error")) return null;
+  let saved: { state: string; pending: any } | null = null;
+  try { saved = JSON.parse(sessionStorage.getItem(OAUTH_KEY) || "null"); } catch { /* rien */ }
+  sessionStorage.removeItem(OAUTH_KEY);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!saved || h.get("state") !== saved.state) return { pending: null, error: "Réponse de Google inattendue : réessaie." };
+  const err = h.get("error");
+  if (err) {
+    if (["interaction_required", "login_required", "consent_required"].includes(err)) return { pending: saved.pending, silentFailed: true };
+    return { pending: saved.pending, error: err === "access_denied" ? "Accès refusé dans la fenêtre Google." : `Google a répondu : ${err}` };
+  }
+  if (!(h.get("scope") || "").split(" ").includes(SCOPE)) return { pending: saved.pending, error: "L'accès à Drive n'a pas été autorisé (case décochée ?)." };
+  token = h.get("access_token") || "";
+  expiresAt = Date.now() + Number(h.get("expires_in") || 3600) * 1000;
+  return { pending: saved.pending };
+}
+
 /* ---------- Picker ---------- */
 async function loadPicker() {
   await loadGoogle();

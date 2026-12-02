@@ -69,7 +69,9 @@ Ensuite :
 2. **Origines JavaScript autorisées** → **Ajouter un URI**, deux fois :
    - `https://mustangshoei.github.io` (le site sur GitHub Pages ; c'est juste le domaine, **sans** `/NotrePlacard`)
    - `http://localhost:5173` (pour le développement sur le PC)
-3. **URI de redirection autorisés** : rien.
+3. **URI de redirection autorisés** → **Ajouter un URI**, deux fois (connexion sur téléphone, par redirection) :
+   - `https://mustangshoei.github.io/NotrePlacard/` (avec le `/` final, cette fois)
+   - `http://localhost:5173/`
 4. **Créer** → copie l'**ID client** (valeur n° 1).
 
 > Une nouvelle origine peut mettre quelques minutes à être prise en compte. Si la connexion affiche `origin_mismatch`, attends 5 minutes et réessaie.

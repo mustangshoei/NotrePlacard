@@ -64,3 +64,20 @@ test("un lien d'invitation ouvre « Rejoindre notre carnet »", async ({ page })
   await page.click("#demo");
   await expect(page).not.toHaveURL(/rejoindre/);
 });
+
+test("retour de Google (téléphone) : un refus est expliqué sur la fiche « Rejoindre »", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => sessionStorage.setItem("carnet-commun:oauth", JSON.stringify({
+    state: "abc", pending: { kind: "join", profile: "elle", ids: { folder: "f", carnet: "c", photos: "p", history: "h" } },
+  })));
+  await page.goto("/?retour=1#error=access_denied&state=abc");
+  await expect(page.locator("#formError")).toContainText("Accès refusé");
+  await expect(page.locator('#me [data-me="elle"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page).not.toHaveURL(/error=/);
+});
+
+test("retour de Google avec un état inconnu : refusé", async ({ page }) => {
+  await page.goto("/#access_token=volé&expires_in=3600&scope=x&state=pirate");
+  await expect(page).not.toHaveURL(/access_token/);
+  await expect(page.locator("#toast")).toContainText("inattendue");
+});
