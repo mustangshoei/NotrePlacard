@@ -120,7 +120,7 @@ export async function pickFiles(fileIds: string[], title: string): Promise<strin
     view.setMode(P.DocsViewMode.LIST);
     new P.PickerBuilder()
       .setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setLocale("fr")
-      .enableFeature(P.Feature.SUPPORT_DRIVES).enableFeature(P.Feature.MULTISELECT_ENABLED)
+      .enableFeature(P.Feature.SUPPORT_DRIVES)
       .setTitle(title).addView(view)
       .setCallback((d: any) => {
         const action = d[P.Response.ACTION];

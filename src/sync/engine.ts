@@ -223,9 +223,12 @@ async function createWithToken(profile: ProfileId, email: string) {
 
 /* Le Picker ne montre que les deux fichiers du carnet : un toucher sur « Sélectionner » suffit (jeton déjà obtenu). */
 async function joinWithToken(ids: CarnetIds, profile: ProfileId) {
-  const picked = await pickFiles([ids.carnet, ids.photos], "Rejoindre le carnet : sélectionne les deux fichiers");
-  if (!picked.length) throw new Error("Rien n'a été sélectionné. Réessaie, et touche « Sélectionner ».");
-  if (!picked.includes(ids.carnet) || !picked.includes(ids.photos)) throw new Error("Il faut sélectionner les deux fichiers : carnet.json et photos.json.");
+  /* un fichier à la fois : sur téléphone, le Picker ne permet pas toujours d'en cocher deux */
+  const steps: [string, string][] = [[ids.carnet, "Étape 1 sur 2 : sélectionne carnet.json"], [ids.photos, "Étape 2 sur 2 : sélectionne photos.json"]];
+  for (const [id, title] of steps) {
+    const picked = await pickFiles([id], title);
+    if (!picked.includes(id)) throw new Error("Rien n'a été sélectionné. Réessaie, et touche le fichier puis « Sélectionner ».");
+  }
   const local = emptyDb();
   local.activeProfile = profile;
   local.lists = [];

@@ -968,7 +968,7 @@ function welcomeSheet(invite = Sync.readInvite(), resumed = null){
   const body = !ready
     ? `<p class="info">La connexion à Google n'est pas encore réglée dans cette version : seule la démo est disponible pour l'instant.</p>`
     : invite
-      ? `<p class="info">Un carnet t'attend ! Touche « Rejoindre », connecte-toi avec ton compte Google, puis touche <strong>« Sélectionner »</strong> dans la fenêtre Google : c'est tout.</p>${meField}
+      ? `<p class="info">Un carnet t'attend ! Touche « Rejoindre », connecte-toi avec ton compte Google, puis sélectionne les deux fichiers proposés, l'un après l'autre : <strong>carnet.json</strong>, puis <strong>photos.json</strong>.</p>${meField}
         <button type="button" class="btn primary wide" id="join">Rejoindre le carnet</button>`
       : `<p class="info">Un carnet pour deux : les placards, le panier, les prix et vos envies. Il est rangé dans votre Google Drive et se met à jour sur vos deux téléphones.</p>${meField}
         ${field("Gmail de ta moitié (conseillé)","partner","",'type="email" inputmode="email" placeholder="prenom@gmail.com" maxlength="120"',"Pour lui partager le dossier tout de suite. Son adresse doit aussi être dans les « utilisateurs test » de la console Google.")}
