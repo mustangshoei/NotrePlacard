@@ -12,6 +12,7 @@ test("manifeste et icônes valides", async ({ page, request }) => {
 
 test("démarre et garde les modifications hors ligne", async ({ page, context }) => {
   await page.goto("/");
+  await page.click("#demo");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // la page est maintenant contrôlée par le service worker
   expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);

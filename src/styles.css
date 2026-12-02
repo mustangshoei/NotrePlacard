@@ -365,3 +365,12 @@ body.pc #app[data-zoom="0"] .link{min-height:34px;padding:0 9px}
 body.pc #app[data-zoom="0"] .link span{display:none}
 body.pc #app[data-zoom="0"] .best{margin-top:8px;padding:7px 9px}
 body.pc #app[data-zoom="0"] .best-line b{font-size:18px}
+
+/* ---------- État de la synchro (remplace « Mode Aperçu ») ---------- */
+.sync[data-state="ok"] b{background:var(--sauge)}
+.sync[data-state="syncing"] b{background:var(--ocre);animation:pulse .9s ease-in-out infinite alternate}
+.sync:is([data-state="auth"],[data-state="offline"],[data-state="lost"],[data-state="error"]) b{background:var(--terra)}
+.sync:is([data-state="auth"],[data-state="lost"],[data-state="error"]){border-color:#7C402D;color:#F0B49F}
+@keyframes pulse{to{opacity:.3}}
+.sheet-body>a.btn{text-decoration:none;color:inherit}
+.sheet #me button{flex:1;max-width:none}

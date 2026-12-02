@@ -3,8 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
+  await page.click("#demo"); // premier lancement : « Essayer en démo »
 });
 
 const card = (page: import("@playwright/test").Page, name: string) => page.locator("article.card", { has: page.locator(".name", { hasText: name }) });

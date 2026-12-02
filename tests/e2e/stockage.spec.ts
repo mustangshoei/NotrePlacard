@@ -7,10 +7,10 @@ const wipe = (page: Page) => page.evaluate(async () => {
   await new Promise((r) => { const q = indexedDB.deleteDatabase("carnet-commun"); q.onsuccess = q.onerror = q.onblocked = r; });
 });
 
+const demo = async (page: Page) => { await page.goto("/"); await page.click("#demo"); };
+
 test("une modification survit au rechargement (IndexedDB)", async ({ page }) => {
-  await page.goto("/");
-  await wipe(page);
-  await page.reload();
+  await demo(page);
   await card(page, "Lait demi-écrémé").locator("[data-act=inc]").click();
   await expect(card(page, "Lait demi-écrémé").locator(".qty")).toContainText("1,5");
   await page.waitForTimeout(200);
@@ -18,7 +18,7 @@ test("une modification survit au rechargement (IndexedDB)", async ({ page }) => 
   await expect(card(page, "Lait demi-écrémé").locator(".qty")).toContainText("1,5");
   const inIdb = await page.evaluate(() => new Promise((resolve) => {
     const r = indexedDB.open("carnet-commun");
-    r.onsuccess = () => { const g = r.result.transaction("kv").objectStore("kv").get("carnet"); g.onsuccess = () => resolve(!!g.result?.stock?.length); };
+    r.onsuccess = () => { const g = r.result.transaction("kv").objectStore("kv").get("demo"); g.onsuccess = () => resolve(!!g.result?.stock?.length); };
   }));
   expect(inIdb).toBe(true);
 });
@@ -32,6 +32,7 @@ test("un carnet de l'ancienne version (localStorage) est repris puis rangé dans
     cart: [], lists: [{ id: "l", name: "Liste" }], wishes: [],
   })));
   await page.reload();
+  await page.click("#demo");
   await expect(card(page, "Riz de l'ancien carnet")).toBeVisible();
   await expect(page.locator("#profiles")).toContainText("Théo");
   expect(await page.evaluate(() => localStorage.getItem("carnet-commun:versions"))).toBeNull();
@@ -41,10 +42,25 @@ test("un carnet de l'ancienne version (localStorage) est repris puis rangé dans
 
 test("deux onglets : l'un voit les changements de l'autre", async ({ context }) => {
   const a = await context.newPage(), b = await context.newPage();
-  await a.goto("/");
-  await wipe(a);
-  await a.reload();
+  await demo(a);
   await b.goto("/");
   await card(a, "Œufs").locator("[data-act=inc]").click();
   await expect(card(b, "Œufs").locator(".qty")).toContainText("9");
+});
+
+test("premier lancement : l'accueil propose créer, rejoindre ou essayer", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#sheetTitle")).toHaveText("Bienvenue dans le Carnet Commun");
+  await expect(page.locator(".sync")).toContainText("Bienvenue");
+  await page.click("#demo");
+  await expect(page.locator(".sync")).toContainText("Mode démo");
+  await page.reload();
+  await expect(page.locator("#sheetRoot .sheet")).toHaveCount(0); // le choix est retenu
+});
+
+test("un lien d'invitation ouvre « Rejoindre notre carnet »", async ({ page }) => {
+  await page.goto("/#rejoindre=dossier1.carnet2.photos3.histo4");
+  await expect(page.locator("#sheetTitle")).toContainText(/Rejoindre notre carnet|Bienvenue/);
+  await page.click("#demo");
+  await expect(page).not.toHaveURL(/rejoindre/);
 });

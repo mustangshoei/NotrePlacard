@@ -91,9 +91,9 @@ db = {
 ## 9. Où sont les fichiers
 
 - Racine : seulement `CLAUDE.md`, `package.json` / `package-lock.json` (npm) et `tsconfig.json` (éditeur).
-- `src/` : l'appli. `src/index.html` (page d'entrée, racine Vite), `src/core/` (cœur sans DOM), `src/ui/`, `src/art/`, `src/storage/` (IndexedDB), `src/pwa/` (service worker, enregistrement), `src/public/` (manifeste, icônes).
+- `src/` : l'appli. `src/index.html` (page d'entrée, racine Vite), `src/core/` (cœur sans DOM), `src/ui/`, `src/art/`, `src/storage/` (IndexedDB), `src/drive/` (connexion Google, Picker, appels Drive), `src/sync/` (moteur de synchro), `src/pwa/` (service worker), `src/public/` (manifeste, icônes).
 - `tests/core/` (Vitest), `tests/e2e/` (Playwright : parcours, stockage, `pwa.spec.ts` hors ligne sur la version construite, `captures.spec.ts` comparaison au pixel avec le prototype).
-- `config/` : `vite.config.ts`, `playwright.config.ts`, `tsconfig.core.json` (garde-fou « pas de DOM dans le cœur »).
+- `config/` : `vite.config.ts`, `playwright.config.ts`, `tsconfig.core.json` (garde-fou « pas de DOM dans le cœur »), `google.json` (identifiants Google publics : ID client, clé API restreinte, numéro de projet).
 - `docs/` : `PROMPT.md` (le cahier des charges), décisions, spike, guide Google, `captures/`.
 - `assets/`, `reference/` (prototype V2), `spike/` (page de test Drive, publiée sous `/spike/`).
 - Commandes : `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run captures`.

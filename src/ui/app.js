@@ -14,10 +14,11 @@ import {
   storeOf as storeIn, activeStores as activeIn, storeColor as colorIn, cartOffers as cartOffersIn, plan as planIn, estimate, ensureStore as ensureIn, isOld,
   ART_INFO, artFor as artForCore, artChoices, isPhoto,
   removeRecords, setArtPref, setProfiles, mergeDb,
-  demoData,
+  demoData, COLLECTIONS,
 } from "../core/index.ts";
 import { ART } from "../art/svgs.ts";
 import { LocalStore } from "../storage/local.ts";
+import { Sync } from "../sync/engine.ts";
 
 /* ---------- Icônes (tracés façon Lucide) ---------- */
 const PATHS = {
@@ -81,7 +82,7 @@ const inCart = i => findInCart(db.cart, i);
 const stamp = verb => makeStamp(db.activeProfile, verb);
 const badge = l => `<span class="by ${l.by==="elle"?"elle":"lui"}">${esc(l.verb)} par ${esc(db.profiles[l.by])}</span>`;
 
-function commit(){ Store.save(db); render(); }
+function commit(){ Store.save(db); Sync.changed(); render(); }
 
 /* ---------- Notification avec action ---------- */
 let toastTimer, toastAction;
@@ -100,9 +101,24 @@ function undoable(msg, mutate){
   const after = JSON.stringify(UNDO_KEYS.map(k=>db[k]));
   toast(msg, "Annuler", ()=>{
     if(JSON.stringify(UNDO_KEYS.map(k=>db[k])) !== after){ toast("Le carnet a changé depuis, annulation impossible."); return; }
+    const current = JSON.parse(after);
     JSON.parse(before).forEach((v,n)=>{ if(v===null || v===undefined) delete db[UNDO_KEYS[n]]; else db[UNDO_KEYS[n]] = v; });
+    restamp(current);
     commit(); toast("C'est annulé, comme si de rien n'était.");
   });
+}
+
+/* Après une annulation : ce qui revient (ou redevient comme avant) est daté de maintenant,
+   sinon la synchro pourrait préférer la version annulée déjà envoyée sur le Drive. */
+function restamp(afterSnapshot){
+  const at = Date.now(), by = db.activeProfile;
+  COLLECTIONS.forEach(coll=>{
+    const n = UNDO_KEYS.indexOf(coll), was = new Map((afterSnapshot[n] || []).map(r=>[r.id, JSON.stringify(r)]));
+    db[coll].forEach(r=>{ if(was.get(r.id)!==JSON.stringify(r)) r.last = {...(r.last || {by, verb:"modifié"}), at}; });
+  });
+  const prefsAt = afterSnapshot[UNDO_KEYS.indexOf("artPrefs")] || {};
+  const keys = new Set([...Object.keys(prefsAt), ...Object.keys(db.artPrefs || {})]);
+  keys.forEach(k=>{ if(prefsAt[k]!==db.artPrefs?.[k]) (db.artPrefsAt ??= {})[k] = at; });
 }
 
 /* ---------- Comparateur : liaisons avec le carnet courant ---------- */
@@ -842,18 +858,95 @@ function namesSheet(){
   });
 }
 
+/* ---------- État de la synchro (bouton du haut) ---------- */
+function ago(t){
+  if(!t) return "pas encore";
+  const s = Math.round((Date.now()-t)/1000);
+  if(s<60) return "à l'instant";
+  if(s<3600) return `il y a ${Math.round(s/60)} min`;
+  if(s<86400) return `il y a ${Math.round(s/3600)} h`;
+  return `le ${new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}`;
+}
+function syncLabel(){
+  return {
+    demo: Sync.mode===null ? ["Bienvenue","Créer ou rejoindre"] : ["Mode démo","Créer ou rejoindre"],
+    auth:["Reconnexion","Toucher pour synchroniser"],
+    syncing:["Synchro…","Envoi et réception"],
+    ok:["À jour", ago(Sync.lastSyncAt)],
+    offline:["Hors ligne","Envoi au retour du réseau"],
+    lost:["Carnet inaccessible","Toucher pour voir"],
+    error:["Synchro en pause","Toucher pour voir"],
+  }[Sync.state];
+}
+const SYNC_SENTENCE = {
+  demo:"Démo : rien n'est partagé. Toucher pour créer ou rejoindre votre carnet",
+  auth:"Reconnexion nécessaire : toucher pour synchroniser",
+  syncing:"Synchronisation en cours",
+  ok:"Carnet à jour",
+  offline:"Hors ligne : les modifs partiront dès le retour du réseau",
+  lost:"Carnet inaccessible : toucher pour voir",
+  error:"Synchro en pause : toucher pour voir",
+};
+function renderSync(){
+  const btn = $(".sync");
+  if(!btn) return;
+  const [a,b] = syncLabel();
+  btn.dataset.state = Sync.state;
+  btn.querySelector("span").innerHTML = `${esc(a)}<br>${esc(b)}`;
+  btn.setAttribute("aria-label", `${SYNC_SENTENCE[Sync.state]}${Sync.state==="ok"?`, ${ago(Sync.lastSyncAt)}`:""}. Détails`);
+}
+
+/* ---------- Fiche « état du carnet » ---------- */
 function syncSheet(){
+  if(Sync.mode!=="drive") return demoSheet();
+  const info = {
+    ok:"Tout est à jour. Vos changements partent tout seuls, et ceux de l'autre arrivent toutes les 20 secondes environ.",
+    syncing:"Synchronisation en cours…",
+    auth:"La connexion Google a expiré (elle dure une heure). Touche « Synchroniser maintenant » : une petite fenêtre Google s'ouvre et se referme.",
+    offline:"Pas de réseau. Tout reste enregistré sur ce téléphone et partira dès le retour du réseau.",
+    lost:Sync.message || "Le carnet n'est plus accessible depuis ce compte.",
+    error:`La dernière synchro a échoué : ${Sync.message || "erreur inconnue"}. Rien n'est perdu : vos changements sont gardés ici.`,
+    demo:"",
+  }[Sync.state];
   openSheet({
-    title:"Mode Aperçu",
-    body:`<p class="info">Google Drive n'est <strong>pas encore connecté</strong>. Le carnet est gardé sur cet appareil, même hors ligne : l'autre téléphone ne voit pas encore vos changements.</p>
+    title:"Notre carnet sur Drive",
+    body:`<p class="info">${esc(info)}</p>
+      <dl class="facts">
+        <div><dt>Compte Google</dt><dd>${esc(Sync.account || "—")}</dd></div>
+        <div><dt>Dernière synchro</dt><dd>${esc(ago(Sync.lastSyncAt))}</dd></div>
+        <div><dt>Contenu</dt><dd>${db.stock.length} en stock · ${db.cart.length} au panier · ${db.wishes.length} envie${db.wishes.length>1?"s":""} · ${db.prices.length} prix</dd></div>
+        <div><dt>Copie sur cet appareil</dt><dd>${Store.ok?(Store.where==="IndexedDB"?"Active":"Active (mode réduit)"):"Indisponible ici"}</dd></div>
+      </dl>
+      <button type="button" class="btn primary wide" id="syncNow">Synchroniser maintenant</button>
+      <button type="button" class="btn ghost wide" id="invite">Envoyer le lien d'invitation</button>
+      <a class="btn ghost wide" href="${esc(Sync.folderUrl())}" target="_blank" rel="noopener noreferrer">Ouvrir le dossier dans Drive</a>
+      <button type="button" class="btn danger wide" id="leave"><span>Quitter ce carnet sur cet appareil</span></button>
+      <p class="info" style="font-size:12.5px">Quitter n'efface rien sur le Drive : vous pourrez le rejoindre à nouveau avec le lien.</p>`
+  });
+  $("#syncNow").addEventListener("click", ()=>{ Sync.now(); closeSheet(); });
+  $("#invite").addEventListener("click", ()=>shareInvite());
+  const leave = $("#leave");
+  leave.addEventListener("click", async ()=>{
+    if(!leave.classList.contains("armed")){ leave.classList.add("armed"); leave.firstElementChild.textContent = "Confirmer : quitter sur cet appareil"; return; }
+    closeSheet();
+    await Sync.leave();
+    LocalStore.use("demo"); db = await Store.load(); renderShell(); render(); renderSync();
+    welcomeSheet();
+  });
+}
+
+function demoSheet(){
+  openSheet({
+    title:Sync.mode===null?"Bienvenue":"Mode démo",
+    body:`<p class="info">Ce carnet est une <strong>démo</strong> : il reste sur cet appareil et n'est pas partagé. Pour un vrai carnet à deux, créez-le ou rejoignez celui de votre moitié.</p>
       <dl class="facts">
         <div><dt>Sauvegarde sur cet appareil</dt><dd>${Store.ok?(Store.where==="IndexedDB"?"Active":"Active (mode réduit)"):"Indisponible ici"}</dd></div>
-        <div><dt>État du carnet daté du</dt><dd>${new Date(db.updatedAt).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</dd></div>
         <div><dt>Contenu</dt><dd>${db.stock.length} en stock · ${db.cart.length} au panier · ${db.wishes.length} envie${db.wishes.length>1?"s":""} · ${db.prices.length} prix</dd></div>
       </dl>
-      <button type="button" class="btn ghost wide" disabled>Connecter Google Drive (bientôt)</button>
+      <button type="button" class="btn primary wide" id="toWelcome">Créer ou rejoindre notre carnet</button>
       <button type="button" class="btn danger wide" id="reset"><span>Réinitialiser les données de démo</span></button>`
   });
+  $("#toWelcome").addEventListener("click", ()=>welcomeSheet());
   const b = $("#reset");
   b.addEventListener("click", ()=>{
     if(!b.classList.contains("armed")){ b.classList.add("armed"); b.firstElementChild.textContent = "Confirmer : tout remplacer par la démo"; return; }
@@ -861,6 +954,86 @@ function syncSheet(){
     db = demoData(); Object.assign(ui,{q:"",cat:"Tout",list:"all",favOnly:false,pq:"",pfilter:"all",cartSort:"rayon",cartStore:"all"});
     renderShell(); commit(); toast("La démo est comme neuve.");
   });
+}
+
+/* ---------- Accueil : créer, rejoindre, ou essayer ---------- */
+function welcomeSheet(invite = Sync.readInvite()){
+  const ready = Sync.configured();
+  let me = invite ? "elle" : "lui";
+  const meField = `<div class="field"><span>Sur ce téléphone, je suis…</span><div class="seg" role="group" aria-label="Qui utilise ce téléphone" id="me">${["lui","elle"].map(p=>`<button type="button" class="${p}" data-me="${p}" aria-pressed="${p===me}">${p==="lui"?"Lui":"Elle"}</button>`).join("")}</div></div>`;
+  const body = !ready
+    ? `<p class="info">La connexion à Google n'est pas encore réglée dans cette version : seule la démo est disponible pour l'instant.</p>`
+    : invite
+      ? `<p class="info">Un carnet t'attend ! Touche « Rejoindre », connecte-toi avec ton compte Google, puis touche <strong>« Sélectionner »</strong> dans la fenêtre Google : c'est tout.</p>${meField}
+        <button type="button" class="btn primary wide" id="join">Rejoindre le carnet</button>`
+      : `<p class="info">Un carnet pour deux : les placards, le panier, les prix et vos envies. Il est rangé dans votre Google Drive et se met à jour sur vos deux téléphones.</p>${meField}
+        ${field("Gmail de ta moitié (conseillé)","partner","",'type="email" inputmode="email" placeholder="prenom@gmail.com" maxlength="120"',"Pour lui partager le dossier tout de suite. Son adresse doit aussi être dans les « utilisateurs test » de la console Google.")}
+        <button type="button" class="btn primary wide" id="create">Créer notre carnet</button>
+        ${field("Tu as reçu un lien d'invitation ?","link","",'type="url" inputmode="url" placeholder="Colle le lien ici"')}
+        <button type="button" class="btn ghost wide" id="joinLink">Rejoindre avec ce lien</button>`;
+  openSheet({
+    title: invite && ready ? "Rejoindre notre carnet" : "Bienvenue dans le Carnet Commun",
+    body: body + `<button type="button" class="btn ghost wide" id="demo">${Sync.mode==="demo"?"Rester en démo":"Essayer en démo"}</button>`
+  });
+  $("#me")?.addEventListener("click", e=>{
+    const b = e.target.closest("[data-me]"); if(!b) return;
+    me = b.dataset.me;
+    document.querySelectorAll("#me [data-me]").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.me===me)));
+  });
+  const busy = (on, text) => {
+    document.querySelectorAll("#sheetRoot .btn").forEach(b=>b.disabled = on);
+    if(on){ $("#formError").hidden = true; toast(text); }
+  };
+  const done = async (r, created) => {
+    db = r.db; db.activeProfile = me;
+    await Store.save(db);
+    Sync.clearInviteFromUrl();
+    closeSheet(); renderShell(); render(); renderSync();
+    if(created) readySheet(r.shared);
+    else toast("Bienvenue dans le carnet ! Tout est synchronisé.");
+    Sync.run();
+  };
+  const go = (promise, created, text) => {
+    busy(true, text);
+    promise.then(r=>done(r, created)).catch(e=>{ busy(false); $("#toast").hidden = true; fail(e.message || String(e)); });
+  };
+  /* la fenêtre Google doit s'ouvrir dans le geste : Sync.create / Sync.join sont appelés directement ici */
+  $("#create")?.addEventListener("click", ()=>{
+    const email = $("#sheetForm [name=partner]").value.trim();
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Cette adresse ne ressemble pas à un e-mail.","partner");
+    go(Sync.create(me, email), true, "Création du carnet dans ton Drive…");
+  });
+  $("#join")?.addEventListener("click", ()=>go(Sync.join(invite, me), false, "Connexion au carnet…"));
+  $("#joinLink")?.addEventListener("click", ()=>{
+    const ids = Sync.readInvite($("#sheetForm [name=link]").value);
+    if(!ids) return fail("Ce lien ne ressemble pas à une invitation du Carnet Commun.","link");
+    go(Sync.join(ids, me), false, "Connexion au carnet…");
+  });
+  $("#demo").addEventListener("click", async ()=>{
+    await Sync.chooseDemo(); Sync.clearInviteFromUrl();
+    closeSheet(); renderSync();
+  });
+}
+
+function readySheet(shared){
+  openSheet({
+    title:"Votre carnet est prêt",
+    body:`<p class="info">Il est rangé dans ton Drive, dossier <strong>« Le Carnet Commun »</strong>. Dernière étape : envoie ce lien à ta moitié. Elle l'ouvre dans Chrome, touche « Rejoindre », puis « Sélectionner ».</p>
+      ${shared ? `<p class="info">Le dossier lui est déjà partagé : elle a reçu un e-mail de Google.</p>` : `<p class="info"><strong>Pense à lui partager le dossier</strong> « Le Carnet Commun » dans Drive (en « Éditeur ») : sans ça, elle ne pourra pas le rejoindre.</p>`}
+      <button type="button" class="btn primary wide" id="invite">Envoyer le lien d'invitation</button>
+      <a class="btn ghost wide" href="${esc(Sync.folderUrl())}" target="_blank" rel="noopener noreferrer">Ouvrir le dossier dans Drive</a>`,
+    foot:'<button type="button" class="btn ghost" data-act="close">Plus tard</button>'
+  });
+  $("#invite").addEventListener("click", ()=>shareInvite());
+}
+
+async function shareInvite(){
+  const url = Sync.inviteLink();
+  try{
+    if(navigator.share){ await navigator.share({title:"Le Carnet Commun", text:"Rejoins notre carnet :", url}); return; }
+  }catch(e){ if(e?.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(url); toast("Lien copié : colle-le dans un message."); }
+  catch(e){ toast(url); }
 }
 
 /* ---------- Actions ---------- */
@@ -927,11 +1100,33 @@ async function reloadFromStore(){
 
 export function notify(msg, label, action){ toast(msg, label, action); }
 
+/* le carnet change sous nos yeux (synchro) : on remplace, on enregistre ici, on réaffiche */
+function applyDb(next){
+  next.activeProfile = db?.activeProfile || next.activeProfile;
+  db = next; Store.save(db); render();
+}
+/* mes modifications écrasées par une version plus récente de l'autre */
+function onLost(lost){
+  if(lost.length===1){
+    const l = lost[0], name = l.kept.name || l.kept.title || "un élément";
+    toast(`« ${name} » a aussi été modifié par ${db.profiles[l.kept.last?.by] || "l'autre"} : sa version est gardée.`, "Garder la mienne", ()=>{
+      const list = db[l.coll], i = list.findIndex(x=>x.id===l.mine.id);
+      const mine = {...l.mine, last:{...l.mine.last, at:Date.now()}};
+      if(i>=0) list[i] = mine; else list.push(mine);
+      commit(); toast("Ta version est remise.");
+    });
+  } else toast(`${lost.length} modifications faites en même temps des deux côtés : les plus récentes sont gardées.`);
+}
+
 export async function start(){
+  const mode = await Sync.init({ getDb:()=>db, applyDb, onLost, onStatus:renderSync });
   db = await Store.load();
   Store.onExternalSave(reloadFromStore);
+  setInterval(renderSync, 30_000);
   applyLayout();
   matchMedia(WIDE).addEventListener("change", applyLayout);
+  /* un geste peut renouveler la connexion Google (seul moment où la fenêtre est permise) */
+  document.addEventListener("click", () => Sync.gesture(), true);
   document.addEventListener("click", e => {
     if(e.target.id==="veil"){
       /* un tap à côté ferme le tiroir, sauf si une saisie serait perdue */
@@ -950,4 +1145,11 @@ export async function start(){
   ui.zoom = readZoom();
   renderShell();
   render();
+  renderSync();
+  /* premier lancement, ou lien d'invitation reçu */
+  const invite = Sync.readInvite();
+  if(invite && !(mode==="drive" && Sync.ids?.carnet===invite.carnet)) welcomeSheet(invite);
+  else if(mode===null) welcomeSheet(null);
+  else Sync.clearInviteFromUrl();
+  if(mode==="drive") Sync.run();
 }

@@ -6,3 +6,5 @@ declare class URL {
   readonly protocol: string;
   readonly hostname: string;
 }
+/* minuterie (présente partout, y compris Hermes) */
+declare function setTimeout(cb: () => void, ms?: number): unknown;

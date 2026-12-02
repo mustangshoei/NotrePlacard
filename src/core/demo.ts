@@ -71,3 +71,15 @@ export function demoData(now = Date.now()): Db {
     ],
   };
 }
+
+/** Carnet vide d'un vrai couple : pas de démo, quatre sous-listes d'envies pour démarrer. */
+export function emptyDb(now = Date.now()): Db {
+  const list = (id: string, name: string) => ({ id, name, last: { by: "lui" as ProfileId, verb: "ajouté", at: now } });
+  const t = now.toString(36);
+  return {
+    version: 1, updatedAt: now, activeProfile: "lui",
+    profiles: { lui: "Lui", elle: "Elle" },
+    stores: [], prices: [], stock: [], cart: [], wishes: [], artPrefs: {},
+    lists: [list(`l1${t}`, "Maison & Déco"), list(`l2${t}`, "Sorties & Restos"), list(`l3${t}`, "Idées Cadeaux"), list(`l4${t}`, "Projets")],
+  };
+}

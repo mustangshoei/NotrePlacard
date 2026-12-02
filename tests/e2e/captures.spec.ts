@@ -25,6 +25,7 @@ async function open(page: Page, url: string, pc: boolean) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   if (url === PROTO && pc) await page.evaluate(() => document.body.classList.add("pc"));
+  if (url !== PROTO) await page.click("#demo"); // l'appli s'ouvre sur l'accueil ; la démo est l'équivalent du prototype
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: "*{caret-color:transparent!important}" });
 }
@@ -42,7 +43,8 @@ for (const [view, { viewport, pc }] of Object.entries(VIEWS)) {
           await open(page, url === "/" ? "http://localhost:5173/" : url, pc);
           await page.click(`.tab[data-tab="${tab}"]`);
           await page.waitForTimeout(300);
-          shots.push(await page.screenshot());
+          /* seul écart voulu : l'indicateur de synchro remplace « Mode Aperçu » (masqué des deux côtés) */
+          shots.push(await page.screenshot({ mask: [page.locator(".sync")], maskColor: "#ff00ff" }));
           await page.close();
         }
         const [a, b] = shots.map((s) => PNG.sync.read(s));
