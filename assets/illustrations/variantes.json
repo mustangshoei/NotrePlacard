@@ -1,0 +1,28 @@
+{
+ "potyaourt": {
+  "defaut": "nature",
+  "couleurs": { "couvercle": ["#D8D2C4", "#C4BBA9"], "contenu": ["#FBF5E6"] },
+  "variantes": [
+   { "id": "nature", "nom": "Yaourt nature", "mots": "nature", "couvercle": "#D8D2C4", "contenu": "#FBF5E6" },
+   { "id": "vanille", "nom": "Yaourt vanille", "mots": "vanille", "couvercle": "#EBCB6B", "contenu": "#F8EDB8" },
+   { "id": "chocolat", "nom": "Yaourt chocolat", "mots": "\\bchoco", "couvercle": "#6B3F2A", "contenu": "#A8714F" },
+   { "id": "fraise", "nom": "Yaourt fraise", "mots": "fraise", "couvercle": "#E2506E", "contenu": "#F5B5C3" },
+   { "id": "framboise", "nom": "Yaourt framboise", "mots": "framboise", "couvercle": "#B8285A", "contenu": "#E58AAE" },
+   { "id": "pistache", "nom": "Yaourt pistache", "mots": "pistache", "couvercle": "#8DB255", "contenu": "#CFE3A6" },
+   { "id": "citron", "nom": "Yaourt citron", "mots": "citron", "couvercle": "#F2D129", "contenu": "#FAEE8C" },
+   { "id": "caramel", "nom": "Yaourt caramel", "mots": "caramel", "couvercle": "#C9822F", "contenu": "#E8B46A" },
+   { "id": "abricot", "nom": "Yaourt abricot, pêche", "mots": "abricot|peche", "couvercle": "#EE8B3A", "contenu": "#F8C08A" },
+   { "id": "myrtille", "nom": "Yaourt myrtille, fruits rouges", "mots": "myrtille|fruits rouges|cassis|\\bmure", "couvercle": "#6B4A9E", "contenu": "#B59BD6" },
+   { "id": "coco", "nom": "Yaourt coco", "mots": "\\bcoco\\b", "couvercle": "#8A5A3C", "contenu": "#FFFFFF" },
+   { "id": "cafe", "nom": "Yaourt café", "mots": "\\bcafe\\b|moka", "couvercle": "#4A2E20", "contenu": "#8E6A50" }
+  ]
+ },
+ "chocopoudre": {
+  "defaut": "jaune",
+  "couleurs": { "pot": ["#E8C547"] },
+  "variantes": [
+   { "id": "jaune", "nom": "Chocolat en poudre, pot jaune", "mots": "", "pot": "#E8C547" },
+   { "id": "marron", "nom": "Chocolat en poudre, pot marron", "mots": "", "pot": "#8A5A3C" }
+  ]
+ }
+}

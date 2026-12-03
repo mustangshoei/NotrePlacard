@@ -1,5 +1,117 @@
 [
  {
+  "key": "cerealeschoco",
+  "nom": "Céréales au chocolat",
+  "rayon": "Sucré",
+  "mots": "cereales?\\b.*\\bchoco|\\bchoco\\w*\\b.*\\bcereale|chocapic|coco ?pops|petales? (au )?choco",
+  "serie": 3,
+  "sousRayon": "Petit-déjeuner"
+ },
+ {
+  "key": "chocopoudre",
+  "nom": "Chocolat en poudre",
+  "rayon": "Sucré",
+  "mots": "chocolat en poudre|choco(lat)? poudre|poudre (de )?(chocolat|cacao)|cacao|nesquik|banania|poulain",
+  "serie": 3,
+  "sousRayon": "Petit-déjeuner"
+ },
+ {
+  "key": "cordonbleu",
+  "nom": "Cordon bleu",
+  "rayon": "Frais",
+  "mots": "cordons? bleus?",
+  "serie": 3,
+  "sousRayon": "Viandes & poissons"
+ },
+ {
+  "key": "escalope",
+  "nom": "Escalope",
+  "rayon": "Frais",
+  "mots": "escalope|blancs? de (poulet|dinde)|filets? de (poulet|dinde)|aiguillette",
+  "serie": 3,
+  "sousRayon": "Viandes & poissons"
+ },
+ {
+  "key": "parmesan",
+  "nom": "Parmesan",
+  "rayon": "Frais",
+  "mots": "parmesan|parmigiano|grana padano|pecorino",
+  "serie": 3,
+  "sousRayon": "Fromages"
+ },
+ {
+  "key": "fromagerape",
+  "nom": "Fromage râpé",
+  "rayon": "Frais",
+  "mots": "gruyere|(fromage|emmental|comte|mozzarella) rape",
+  "serie": 3,
+  "sousRayon": "Fromages"
+ },
+ {
+  "key": "kiri",
+  "nom": "Fromage en portions",
+  "rayon": "Frais",
+  "mots": "\\bkiri\\b|fromages? (en )?portions?|portions? de fromage|apericube|vache qui rit|carres? frais",
+  "serie": 3,
+  "sousRayon": "Fromages"
+ },
+ {
+  "key": "potyaourt",
+  "nom": "Yaourt",
+  "rayon": "Frais",
+  "mots": "yaourt|yogourt|yoghourt",
+  "serie": 3,
+  "sousRayon": "Laitiers & yaourts"
+ },
+ {
+  "key": "spaghetti",
+  "nom": "Spaghetti",
+  "rayon": "Épicerie salée",
+  "mots": "spaghetti|linguine|capellini",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
+  "key": "nids",
+  "nom": "Tagliatelles",
+  "rayon": "Épicerie salée",
+  "mots": "tagliatelle|fettuccine|pappardelle|\\bnids?\\b",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
+  "key": "nouilles",
+  "nom": "Nouilles",
+  "rayon": "Épicerie salée",
+  "mots": "nouille|ramen|udon|soba|noodle|vermicelle",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
+  "key": "torsades",
+  "nom": "Torsades",
+  "rayon": "Épicerie salée",
+  "mots": "torsade|fusilli|\\btortis?\\b|trofie",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
+  "key": "macaroni",
+  "nom": "Macaroni",
+  "rayon": "Épicerie salée",
+  "mots": "macaroni|\\bcoudes?\\b",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
+  "key": "coquilles",
+  "nom": "Coquillettes",
+  "rayon": "Épicerie salée",
+  "mots": "coquillette|conchiglie",
+  "serie": 3,
+  "sousRayon": "Pâtes"
+ },
+ {
   "key": "tablettes",
   "nom": "Tablettes lave-vaisselle",
   "rayon": "Maison",
@@ -74,21 +186,24 @@
   "nom": "Pâte à tartiner",
   "rayon": "Sucré",
   "mots": "tartiner|nutella",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Petit-déjeuner"
  },
  {
   "key": "confiture",
   "nom": "Confiture",
   "rayon": "Sucré",
   "mots": "confiture|compote|gelee",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Petit-déjeuner"
  },
  {
   "key": "laitvegetal",
   "nom": "Lait végétal",
   "rayon": "Frais",
   "mots": "lait (vegetal|d.avoine|d.amande|de soja|de coco)|boisson (avoine|soja|amande)",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Laitiers & yaourts"
  },
  {
   "key": "capsules",
@@ -116,21 +231,24 @@
   "nom": "Mozzarella",
   "rayon": "Frais",
   "mots": "mozzarella|burrata",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Fromages"
  },
  {
   "key": "tomates",
   "nom": "Tomates en conserve",
   "rayon": "Épicerie salée",
   "mots": "tomates? (concassee|pelee|en boite)|coulis|concentre de tomate|sauce tomate",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Conserves"
  },
  {
   "key": "thon",
   "nom": "Thon en boîte",
   "rayon": "Épicerie salée",
   "mots": "\\bthon\\b|sardine|maquereau",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Conserves"
  },
  {
   "key": "essuietout",
@@ -178,29 +296,33 @@
   "key": "coquillettes",
   "nom": "Pâtes courtes",
   "rayon": "Épicerie salée",
-  "mots": "coquillette|macaroni|penne|torti|fusilli|\\bpates\\b",
-  "serie": 0
+  "mots": "penne|farfalle|rigatoni|\\bpates\\b",
+  "serie": 0,
+  "sousRayon": "Pâtes"
  },
  {
   "key": "tagliatelles",
   "nom": "Pâtes longues",
   "rayon": "Épicerie salée",
-  "mots": "tagliatelle|spaghetti|nouille|linguine",
-  "serie": 0
+  "mots": "pates longues",
+  "serie": 0,
+  "sousRayon": "Pâtes"
  },
  {
   "key": "riz",
   "nom": "Riz",
   "rayon": "Épicerie salée",
   "mots": "\\briz\\b",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Riz & féculents"
  },
  {
   "key": "conserve",
   "nom": "Conserve",
   "rayon": "Épicerie salée",
   "mots": "",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Conserves"
  },
  {
   "key": "farine",
@@ -214,7 +336,8 @@
   "nom": "Chocolat",
   "rayon": "Sucré",
   "mots": "chocolat",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Chocolat & confiseries"
  },
  {
   "key": "sachet",
@@ -228,28 +351,32 @@
   "nom": "Lait",
   "rayon": "Frais",
   "mots": "\\blait\\b",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Laitiers & yaourts"
  },
  {
   "key": "oeufs",
   "nom": "Œufs",
   "rayon": "Frais",
   "mots": "\\boeufs?\\b",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Œufs"
  },
  {
   "key": "fromage",
   "nom": "Fromage",
   "rayon": "Frais",
-  "mots": "comte|fromage|emmental|parmesan|gruyere|camembert|chevre",
-  "serie": 0
+  "mots": "comte|fromage|emmental|camembert|chevre",
+  "serie": 0,
+  "sousRayon": "Fromages"
  },
  {
   "key": "beurre",
   "nom": "Beurre",
   "rayon": "Frais",
   "mots": "beurre|margarine",
-  "serie": 0
+  "serie": 0,
+  "sousRayon": "Laitiers & yaourts"
  },
  {
   "key": "agrumes",
@@ -388,29 +515,33 @@
   "key": "yaourt",
   "nom": "Yaourt",
   "rayon": "Frais",
-  "mots": "yaourt|yogourt|fromage blanc|faisselle",
-  "serie": 1
+  "mots": "fromage blanc|faisselle|petits? suisses?",
+  "serie": 1,
+  "sousRayon": "Laitiers & yaourts"
  },
  {
   "key": "jambon",
   "nom": "Jambon",
   "rayon": "Frais",
   "mots": "jambon|charcuterie|saucisson",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Charcuterie"
  },
  {
   "key": "poulet",
   "nom": "Poulet",
   "rayon": "Frais",
   "mots": "poulet|dinde|volaille|viande",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Viandes & poissons"
  },
  {
   "key": "poisson",
   "nom": "Poisson",
   "rayon": "Frais",
   "mots": "poisson|saumon|cabillaud|crevette",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Viandes & poissons"
  },
  {
   "key": "baguette",
@@ -424,21 +555,24 @@
   "nom": "Glace",
   "rayon": "Surgelés",
   "mots": "glace|sorbet",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Desserts glacés"
  },
  {
   "key": "pizza",
   "nom": "Pizza",
   "rayon": "Surgelés",
   "mots": "pizza",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Plats"
  },
  {
   "key": "petitspois",
   "nom": "Légumes surgelés",
   "rayon": "Surgelés",
   "mots": "petits? pois|surgele",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Légumes & frites"
  },
  {
   "key": "eau",
@@ -480,42 +614,48 @@
   "nom": "Huile",
   "rayon": "Épicerie salée",
   "mots": "huile|vinaigre",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Sauces & condiments"
  },
  {
   "key": "sel",
   "nom": "Sel, poivre",
   "rayon": "Épicerie salée",
   "mots": "\\bsel\\b|poivre|epice",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Sauces & condiments"
  },
  {
   "key": "lentilles",
   "nom": "Légumineuses",
   "rayon": "Épicerie salée",
   "mots": "lentille|pois chiche|haricots? (sec|rouge|blanc)|bocal",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Riz & féculents"
  },
  {
   "key": "chips",
   "nom": "Chips",
   "rayon": "Épicerie salée",
   "mots": "chips|bretzel|cacahuete",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Apéro"
  },
  {
   "key": "cereales",
   "nom": "Céréales",
-  "rayon": "Épicerie salée",
+  "rayon": "Sucré",
   "mots": "cereale|muesli|flocon|avoine",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Petit-déjeuner"
  },
  {
   "key": "ketchup",
   "nom": "Sauce",
   "rayon": "Épicerie salée",
   "mots": "ketchup|mayonnaise|\\bsauce",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Sauces & condiments"
  },
  {
   "key": "sucre",
@@ -529,21 +669,24 @@
   "nom": "Biscuits",
   "rayon": "Sucré",
   "mots": "biscuit|cookie|gateau|sable|madeleine",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Biscuits & gâteaux"
  },
  {
   "key": "bonbons",
   "nom": "Bonbons",
   "rayon": "Sucré",
   "mots": "bonbon|confiserie|caramel",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Chocolat & confiseries"
  },
  {
   "key": "miel",
   "nom": "Miel",
   "rayon": "Sucré",
   "mots": "\\bmiel\\b",
-  "serie": 1
+  "serie": 1,
+  "sousRayon": "Petit-déjeuner"
  },
  {
   "key": "dentifrice",
@@ -662,28 +805,32 @@
   "nom": "Lardons",
   "rayon": "Frais",
   "mots": "lardon|bacon|poitrine",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Charcuterie"
  },
  {
   "key": "steak",
   "nom": "Steak haché",
   "rayon": "Frais",
   "mots": "steak|boeuf|viande hachee|hache",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Viandes & poissons"
  },
  {
   "key": "saucisses",
   "nom": "Saucisses",
   "rayon": "Frais",
   "mots": "saucisse|merguez|chipolata",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Viandes & poissons"
  },
  {
   "key": "cremefraiche",
   "nom": "Crème fraîche",
   "rayon": "Frais",
   "mots": "\\bcreme\\b|creme fraiche|creme liquide|creme epaisse",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Laitiers & yaourts"
  },
  {
   "key": "tomate",
@@ -753,28 +900,32 @@
   "nom": "Cornichons",
   "rayon": "Épicerie salée",
   "mots": "cornichon|olive",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Apéro"
  },
  {
   "key": "moutarde",
   "nom": "Moutarde",
   "rayon": "Épicerie salée",
   "mots": "moutarde",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Sauces & condiments"
  },
  {
   "key": "bouillon",
   "nom": "Bouillon",
   "rayon": "Épicerie salée",
   "mots": "bouillon|\\bcubes?\\b",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Sauces & condiments"
  },
  {
   "key": "fruitssecs",
   "nom": "Fruits secs",
   "rayon": "Épicerie salée",
   "mots": "\\bnoix\\b|amande|noisette|fruits? secs?|pistache",
-  "serie": 2
+  "serie": 2,
+  "sousRayon": "Apéro"
  },
  {
   "key": "alcool",

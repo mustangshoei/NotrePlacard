@@ -16,7 +16,7 @@ import {
   removeRecords, setArtPref, setProfiles, mergeDb,
   demoData, COLLECTIONS,
 } from "../core/index.ts";
-import { ART } from "../art/svgs.ts";
+import { ART, svgFor } from "../art/svgs.ts";
 import { LocalStore } from "../storage/local.ts";
 import { Sync } from "../sync/engine.ts";
 
@@ -41,7 +41,7 @@ const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS
 const artFor = item => artForCore(item, db.artPrefs || {}, k => k in ART);
 function picture(item){
   if(isPhoto(item.photo)) return `<img src="${item.photo}" alt="">`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[artFor(item).key] || ""}</svg>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${svgFor(artFor(item).key)}</svg>`;
 }
 /* Réduit la photo choisie en vignette carrée 240 px */
 function shrink(file){
@@ -619,7 +619,7 @@ function bindArt({mode, getPhoto=()=>"", setPhoto=()=>{}}){
   const grid = () => {
     const now = artFor(item()).key;
     const list = artChoices($("#artq").value, now, control("category").value);
-    $("#artGrid").innerHTML = list.length ? list.map(e=>`<button type="button" class="art-tile" data-art="${e.key}" aria-pressed="${e.key===now}" aria-label="${esc(e.nom)}"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true">${ART[e.key]}</svg></span><span>${esc(e.nom)}</span></button>`).join("")
+    $("#artGrid").innerHTML = list.length ? list.map(e=>`<button type="button" class="art-tile" data-art="${e.key}" aria-pressed="${e.key===now}" aria-label="${esc(e.nom)}"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true">${svgFor(e.key)}</svg></span><span>${esc(e.nom)}</span></button>`).join("")
       : '<p class="art-none">Aucun dessin ne correspond.</p>';
   };
   const refresh = () => {
