@@ -9,3 +9,4 @@ export * from "./art";
 export * from "./merge";
 export * from "./demo";
 export * from "./sync";
+export * from "./places";

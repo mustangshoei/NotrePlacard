@@ -8,7 +8,7 @@ Le prototype **V2** (artefact claude.ai) est la référence. Il est fourni ici :
 
 - `reference/carnet-commun-v2-source.html` — source lisible, fichier unique HTML/CSS/JS vanilla (~1 500 lignes). **C'est la spec exécutable.** Quand ce document et le code se contredisent, le code gagne, sauf mention contraire.
 - `reference/artefact-v2-pc-et-mobile.html` — la page finale (sélecteur PC / Mobile, deux iframes). Ouvre-la dans un navigateur pour voir le rendu cible.
-- `reference/galerie-illustrations.html` — galerie des 120 dessins.
+- `reference/galerie-illustrations.html` — galerie des 120 dessins d'origine (les 14 ajoutés en déc. 2026 sont dans `docs/captures/dessins-nouveaux.png`).
 
 Règle d'or : **ne rien redessiner, ne rien « moderniser »**. Reproduire fidèlement ; toute évolution visuelle se discute avec Théo.
 
@@ -30,6 +30,7 @@ Ambiance : « carnet de maison & épicerie de poche ». Grosses cartes (≥ 72 p
 
 ## 3. Mise en page
 
+- **Nos Placards en sections** : une section par catégorie (ordre de `CATEGORIES`, vides masquées), intitulé collant (nom, trait, nombre), repliable par appui, état mémorisé sur l'appareil (`carnet-commun:replis`). Dans une section : articles sans sous-catégorie d'abord, puis un sous-intitulé par sous-catégorie. Un filtre de catégorie n'affiche qu'une section ; une recherche ouvre toutes les sections. Le panier en tri « Rayon » suit les mêmes sections et sous-sections.
 - **Mobile (< 900 px)** : navigation fixe en bas, 4 onglets + bouton « + » flottant centré surélevé (`grid 1fr 1fr 62px 1fr 1fr`). Feuilles en bas d'écran.
 - **PC (≥ 900 px)** : barre latérale 264 px + grille ; feuilles en modale centrée ; **zoom** de la grille (Mosaïque / Compact / Normal / Grand), mémorisé (`carnet-commun:zoom`).
 - Un seul code, deux mises en page (CSS + classe `body.pc` dans le proto). Ne pas dupliquer la logique.
@@ -42,6 +43,7 @@ db = {
   version, updatedAt, activeProfile,
   profiles: { lui, elle },
   stores:  [{ id, name, hidden? }],                         // « supprimer » = archiver, l'historique reste
+  subcategories: [{ id, category, name, hidden? }],         // idem ; liste de départ à ids fixes (« sc-frais-fromages »)
   prices:  [{ id, name, brand, storeId, price, qty, unit, date, demo?, last }],
   stock:   [], cart: [], lists: [], wishes: [],
   artPrefs: { nameKey: artKey }                             // dessin mémorisé par nom d'article
@@ -49,10 +51,11 @@ db = {
 ```
 
 - Article de stock : `name, category, qty, unit, threshold (nombre ou null), note, photo (JPEG 240 px en data URL), brand, strict, stepUp{value,unit}, stepDown{value,unit}, art?, noMemo?`.
+- Article de stock ou de panier : `subcategory?` (id d'une sous-catégorie de **sa** catégorie, facultatif). Transmise au panier, conservée en rangeant les courses.
 - Article de panier : idem + `checked, storeId`.
 - Chaque enregistrement porte `last: {by, verb, at}` (« modifié par Elle », etc.). **N'afficher ces tampons que dans la feuille de paramètres de l'article**, jamais sur les cartes.
-- Clés « annulables » (undo) : `stock, cart, lists, wishes, stores, prices, artPrefs`.
-- Migration : un carnet ancien sans `artPrefs` / `prices` / `stores` doit se charger sans erreur.
+- Clés « annulables » (undo) : `stock, cart, lists, wishes, stores, prices, subcategories, artPrefs`.
+- Migration : un carnet ancien sans `artPrefs` / `prices` / `stores` / `subcategories` doit se charger sans erreur (sous-catégories : liste de départ ; articles : aucune, rien n'est rempli en masse sans accord — le bouton « Ranger automatiquement » est annulable).
 
 ## 5. Règles métier (à conserver telles quelles)
 
@@ -73,10 +76,12 @@ db = {
 
 ## 6. Dessins (SVG)
 
-- 120 illustrations originales, `viewBox 64`, trait `#3A2F25`, tuile crème `#EFE6D4`. Fichiers dans `assets/illustrations/avec-fond/` et `transparent/`, index dans `assets/illustrations/catalog.json` (`key, nom, rayon, mots, serie`).
+- 134 illustrations originales (120 + 14 de la série 3), `viewBox 64`, trait `#3A2F25`, tuile crème `#EFE6D4`. Fichiers dans `assets/illustrations/avec-fond/` et `transparent/`, index dans `assets/illustrations/catalog.json` (`key, nom, rayon, mots, serie, sousRayon?`). `mots` : expression régulière **sans accents** ; l'ordre du catalogue est l'ordre de priorité, le plus précis d'abord.
+- **Dessins paramétrés** (`assets/illustrations/variantes.json`) : un seul SVG, couleurs remplacées au rendu. Clé `base~variante` (ex. `potyaourt~pistache`), la variante par défaut garde la clé de base. Yaourts : 12 parfums reconnus dans le nom (sinon nature). Chocolat en poudre : pot jaune (défaut) ou marron, au choix dans le sélecteur.
+- `sousRayon` sert à **suggérer** rayon et sous-catégorie à la saisie du nom (appliquée d'office sur un nouvel article tant qu'on n'a pas touché aux listes, sinon proposée en un bouton).
 - **Résolution du dessin** d'un article (`artFor`), dans cet ordre : **photo** → **choix manuel** → **mémoire par `nameKey`** (`artPrefs`) → **mot-clé** (regex du catalogue, ordre de priorité du catalogue, voir `reference/`) → **défaut du rayon** → « panier ».
 - Sélecteur de dessin intégré dans la feuille de l'article (recherche, aperçu en direct, « se souvenir pour ce nom »).
-- Ces 120 dessins sont **embarqués dans l'appli** (disponibles hors ligne, zéro dépendance Drive). Le dossier Drive accueille en plus les **dessins ajoutés par les utilisateurs** (voir docs/PROMPT.md).
+- Ces dessins sont **embarqués dans l'appli** (disponibles hors ligne, zéro dépendance Drive). Le dossier Drive accueille en plus les **dessins ajoutés par les utilisateurs** (voir docs/PROMPT.md).
 
 ## 7. Contraintes et conventions de code
 

@@ -33,7 +33,7 @@ export function suggestedQty(s: { qty: number; threshold?: number | null; unit: 
 
 /** Nouvelle ligne de panier pour un article du placard. */
 export const cartEntryFor = (s: StockItem, by: ProfileId): CartItem => ({
-  id: uid(), name: s.name, category: s.category, qty: suggestedQty(s), unit: s.unit,
+  id: uid(), name: s.name, category: s.category, ...(s.subcategory ? { subcategory: s.subcategory } : {}), qty: suggestedQty(s), unit: s.unit,
   brand: s.strict ? s.brand : "", strict: !!s.strict, storeId: "", checked: false, last: stamp(by, "ajouté"),
 });
 
@@ -64,6 +64,7 @@ export function addToLine(line: StockItem, data: Addable, last: Stamp) {
  * Range les articles cochés du panier dans le placard : même ligne (sameLine)
  * → on additionne (de préférence dans la même unité, sinon en convertissant) ;
  * sinon on crée l'article, sans seuil (pas d'alerte tant qu'on n'en règle pas).
+ * La sous-catégorie du panier est conservée (et donnée à une ligne existante qui n'en a pas).
  * Une marque différente efface la marque de la ligne.
  */
 export function putAway(db: Db, by: ProfileId, at = Date.now()) {
@@ -75,11 +76,12 @@ export function putAway(db: Db, by: ProfileId, at = Date.now()) {
     if (target) {
       target.qty = round(target.qty + convert(c.qty, c.unit, target.unit));
       if (!target.strict && target.brand && brandKey(target.brand) !== brandKey(c.brand)) target.brand = "";
+      if (!target.subcategory && c.subcategory && target.category === c.category) target.subcategory = c.subcategory;
       target.last = stamp(by, "ajouté", at);
       added++;
     } else {
       db.stock.push({
-        id: uid(), name: c.name, category: c.category, qty: c.qty, unit: c.unit, threshold: null, note: "",
+        id: uid(), name: c.name, category: c.category, ...(c.subcategory ? { subcategory: c.subcategory } : {}), qty: c.qty, unit: c.unit, threshold: null, note: "",
         brand: c.strict ? c.brand : "", strict: !!c.strict, last: stamp(by, "ajouté", at),
       });
       created++;

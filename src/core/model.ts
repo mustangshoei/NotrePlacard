@@ -1,4 +1,5 @@
 /* Modèle de données v1 (CLAUDE.md §4), plus trois champs facultatifs pour la synchro. */
+import { plain } from "./text";
 import { isUnit, type StepConf, type Unit } from "./units";
 
 export type ProfileId = "lui" | "elle";
@@ -11,17 +12,21 @@ export interface StockItem {
   photo?: string; brand?: string; strict?: boolean;
   stepUp?: StepConf | null; stepDown?: StepConf | null;
   art?: string; noMemo?: boolean;
+  /** Sous-catégorie (id dans db.subcategories), facultative. */
+  subcategory?: string;
   last: Stamp;
 }
 export interface CartItem {
   id: string; name: string; category: string; qty: number; unit: Unit; checked: boolean;
-  storeId?: string; brand?: string; strict?: boolean; last: Stamp;
+  storeId?: string; brand?: string; strict?: boolean; subcategory?: string; last: Stamp;
 }
 export interface Wish {
   id: string; title: string; listId: string; price: number | null; url: string; note: string;
   fav: boolean; done: boolean; last: Stamp;
 }
 export interface List { id: string; name: string; last?: Stamp }
+/** Sous-catégorie d'une catégorie. « Supprimer » = archiver (hidden), comme les enseignes. */
+export interface Subcategory { id: string; category: string; name: string; hidden?: boolean; last?: Stamp }
 export interface Store { id: string; name: string; hidden?: boolean; last?: Stamp }
 export interface PriceRecord {
   id: string; name: string; brand: string; storeId: string; price: number; qty: number; unit: Unit;
@@ -35,6 +40,8 @@ export interface Db {
   activeProfile: ProfileId;
   profiles: Record<ProfileId, string>;
   stores: Store[];
+  /** Sous-catégories, partagées et synchronisées. */
+  subcategories: Subcategory[];
   prices: PriceRecord[];
   stock: StockItem[];
   cart: CartItem[];
@@ -51,12 +58,30 @@ export interface Db {
   profilesAt?: number;
 }
 
-export const COLLECTIONS = ["stock", "cart", "lists", "wishes", "stores", "prices"] as const;
+export const COLLECTIONS = ["stock", "cart", "lists", "wishes", "stores", "prices", "subcategories"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 /** Clés photographiées par l'annulation (undo). */
-export const UNDO_KEYS = ["stock", "cart", "lists", "wishes", "stores", "prices", "artPrefs", "deleted", "artPrefsAt"] as const;
+export const UNDO_KEYS = ["stock", "cart", "lists", "wishes", "stores", "prices", "subcategories", "artPrefs", "deleted", "artPrefsAt"] as const;
 
 export const CATEGORIES = ["Épicerie salée", "Sucré", "Frais", "Fruits & légumes", "Surgelés", "Boissons", "Maison", "Hygiène", "Divers"];
+
+/** Liste de départ (proposition à faire valider) ; Boissons, Fruits & légumes, Maison, Hygiène, Divers : aucune. */
+export const DEFAULT_SUBCATEGORIES: Record<string, string[]> = {
+  "Frais": ["Viandes & poissons", "Charcuterie", "Laitiers & yaourts", "Fromages", "Desserts frais", "Œufs", "Traiteur"],
+  "Épicerie salée": ["Pâtes", "Riz & féculents", "Conserves", "Sauces & condiments", "Apéro"],
+  "Sucré": ["Petit-déjeuner", "Biscuits & gâteaux", "Chocolat & confiseries"],
+  "Surgelés": ["Viandes & poissons", "Légumes & frites", "Plats", "Desserts glacés"],
+};
+
+export const slug = (s: string) => plain(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/**
+ * Sous-catégories de départ, avec des identifiants FIXES (« sc-frais-fromages ») et une date 0 :
+ * deux appareils qui les créent chacun de leur côté produisent exactement les mêmes, sans doublon à la synchro.
+ */
+export function defaultSubcategories(): Subcategory[] {
+  return Object.entries(DEFAULT_SUBCATEGORIES).flatMap(([category, names]) =>
+    names.map((name) => ({ id: `sc-${slug(category)}-${slug(name)}`, category, name, last: { by: "lui" as ProfileId, verb: "ajouté", at: 0 } })));
+}
 
 export const stamp = (by: ProfileId, verb: string, at = Date.now()): Stamp => ({ by, verb, at });
 /** Date de dernière modification d'un enregistrement (0 si inconnue). */
@@ -75,6 +100,8 @@ export function normalize(d: unknown, fillPrices: () => Pick<Db, "stores" | "pri
   const db = d as unknown as Db;
   if (!Array.isArray(db.stores) || !Array.isArray(db.prices)) Object.assign(db, fillPrices());
   if (!isObj(db.artPrefs)) db.artPrefs = {};
+  /* carnet d'avant les sous-catégories : la liste de départ (ids fixes, identiques sur les deux appareils) */
+  if (!Array.isArray(db.subcategories)) db.subcategories = defaultSubcategories();
   if (db.activeProfile !== "lui" && db.activeProfile !== "elle") db.activeProfile = "lui";
   db.profiles = { lui: String(db.profiles.lui || "Lui"), elle: String(db.profiles.elle || "Elle") };
   /* une unité inconnue ferait planter les conversions : on la ramène à « unité » */

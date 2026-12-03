@@ -12,7 +12,8 @@ import {
   isLow, parseThreshold, sameLine, findInCart, cartEntryFor, increment, decrement, addToLine, putAway as putAwayCore,
   familyOf, productKey, perBase, baseUnit, byDate, recordsFor as recordsIn, offers as offersIn, trend,
   storeOf as storeIn, activeStores as activeIn, storeColor as colorIn, cartOffers as cartOffersIn, plan as planIn, estimate, ensureStore as ensureIn, isOld,
-  ART_INFO, artFor as artForCore, artChoices, isPhoto,
+  ART_INFO, artFor as artForCore, artChoices, isPhoto, suggestPlace,
+  groupByPlace, activeSubs, subOf, suggestSub, ensureSub, autoFile,
   removeRecords, setArtPref, setProfiles, mergeDb,
   demoData, COLLECTIONS,
 } from "../core/index.ts";
@@ -25,6 +26,7 @@ const PATHS = {
   jar:'<path d="M7 3h10v3H7z"/><path d="M7 6c-1.5 1-2 2-2 4v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9c0-2-.500-3-2-4"/><path d="M5 12h14M5 17h14"/>',
   basket:'<path d="m5 10 4-7M19 10l-4-7M2 10h20l-2 9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 14v3M15 14v3"/>',
   heart:'<path d="M19 14c1.500-1.500 3-3.200 3-5.500A5.500 5.500 0 0 0 16.500 3c-1.800 0-3 .500-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500C2 10.800 3.500 12.500 5 14l7 7z"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
   plus:'<path d="M5 12h14M12 5v14"/>', minus:'<path d="M5 12h14"/>',
   check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
   pencil:'<path d="M17 3a2.800 2.800 0 0 1 4 4L7.500 20.500 2 22l1.500-5.500zM15 5l4 4"/>',
@@ -372,6 +374,7 @@ const ZOOM_KEY = "carnet-commun:zoom";
 function readZoom(){ try{ const s = localStorage.getItem(ZOOM_KEY), n = Number(s); return s!==null && Number.isInteger(n) && n>=0 && n<ZOOMS.length ? n : 2; }catch(e){ return 2; } }
 function applyZoom(){
   $("#app").dataset.zoom = ui.zoom;
+  watchTools();
   if(!$("#zoomName")) return;
   $("#zoomName").textContent = ZOOMS[ui.zoom];
   $("[data-act=zoom-out]").disabled = ui.zoom===0;
@@ -422,25 +425,38 @@ function renderShell(){
 const chip = (act,val,label,on,extra="") => `<button class="chip ${extra}" data-act="${act}" data-id="${esc(val)}" data-key="${act}-${esc(val)}" aria-pressed="${on}">${label}</button>`;
 const emptyBox = (title,text,act,label) => `<div class="empty"><strong>${title}</strong>${text}${act?`<br><button data-act="${act}">${label}</button>`:""}</div>`;
 
-function viewStock(){
-  const low = db.stock.filter(isLow).length;
-  const cats = CATEGORIES.filter(c => db.stock.some(i=>i.category===c) || ui.cat===c);
-  const chips = chip("cat","Tout","Tout",ui.cat==="Tout") +
-    chip("cat","__low",`${icon("alert")}Stock bas · ${low}`,ui.cat==="__low","low") +
-    cats.map(c=>chip("cat",c,esc(c),ui.cat===c)).join("");
-  const q = plain(ui.q);
-  const items = db.stock.filter(i =>
-    (ui.cat==="Tout" || (ui.cat==="__low" ? isLow(i) : i.category===ui.cat)) &&
-    (!q || plain(`${i.name} ${i.category} ${i.note}`).includes(q))
-  ).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
-  const html = items.map(i => {
-    const low = isLow(i), there = inCart(i);
-    const title = `<div class="name">${esc(i.name)}</div>`;
-    const tags = `<div class="meta">${low?`<span class="flag">${icon("alert")}${i.qty<=0?"Épuisé":"Stock bas"}</span>`:""}<span>${esc(i.category)}</span>${i.strict?`<span class="brand-tag">${esc(i.brand)} uniquement</span>`:""}</div>`;
-    const amount = `<div class="qty${i.qty<=0 && !low?" none":""}">${fmt(i.qty)}<small>${unitLabel(i.unit,i.qty)}</small></div>`;
-    const note = i.note?`<p class="note">${esc(i.note)}</p>`:"";
-    const head = `<div class="labels"><div class="thumb">${picture(i)}</div><div class="info-col"><div class="card-top">${title}${amount}</div>${tags}${note}</div></div>`;
-    return `<article class="card stock ${low?"is-low":""}">
+/* ---------- Placard en sections : catégories puis sous-catégories, repliables (mémorisé sur l'appareil) ---------- */
+const FOLD_KEY = "carnet-commun:replis";
+let folds = new Set();
+function readFolds(){ try{ const v = JSON.parse(localStorage.getItem(FOLD_KEY) || "[]"); return new Set(Array.isArray(v) ? v.filter(x=>typeof x==="string") : []); }catch(e){ return new Set(); } }
+function toggleFold(cat){
+  if(folds.has(cat)) folds.delete(cat); else folds.add(cat);
+  try{ localStorage.setItem(FOLD_KEY, JSON.stringify([...folds])); }catch(e){}
+  render();
+}
+/* les intitulés restent collés juste sous la recherche (dont la hauteur varie, et le zoom PC change l'échelle) */
+let toolsWatch = null;
+function watchTools(){
+  toolsWatch?.disconnect(); toolsWatch = null;
+  const tools = $("#main .tools"), content = $("#content");
+  if(!content) return;
+  const set = () => {
+    const z = parseFloat(getComputedStyle(content).zoom) || 1;
+    $("#main").style.setProperty("--sec-top", `${(tools ? tools.offsetHeight : 0) / z}px`);
+  };
+  if(tools && "ResizeObserver" in window){ toolsWatch = new ResizeObserver(set); toolsWatch.observe(tools); }
+  set();
+}
+const subName = i => subOf(db.subcategories, i)?.name || "";
+
+function stockCard(i){
+  const low = isLow(i), there = inCart(i);
+  const title = `<div class="name">${esc(i.name)}</div>`;
+  const tags = `<div class="meta">${low?`<span class="flag">${icon("alert")}${i.qty<=0?"Épuisé":"Stock bas"}</span>`:""}<span>${esc(i.category)}</span>${i.strict?`<span class="brand-tag">${esc(i.brand)} uniquement</span>`:""}</div>`;
+  const amount = `<div class="qty${i.qty<=0 && !low?" none":""}">${fmt(i.qty)}<small>${unitLabel(i.unit,i.qty)}</small></div>`;
+  const note = i.note?`<p class="note">${esc(i.note)}</p>`:"";
+  const head = `<div class="labels"><div class="thumb">${picture(i)}</div><div class="info-col"><div class="card-top">${title}${amount}</div>${tags}${note}</div></div>`;
+  return `<article class="card stock ${low?"is-low":""}">
       <button class="hit" data-act="edit-stock" data-id="${esc(i.id)}" data-key="e-${esc(i.id)}" aria-label="Modifier ${esc(i.name)}"></button>
       ${head}
       <div class="actions above">
@@ -450,13 +466,35 @@ function viewStock(){
       </div>
       <div class="step-hint">${stepText(i,"stepDown")===stepText(i,"stepUp") ? `− / + par ${stepText(i,"stepUp")}` : `− retire ${stepText(i,"stepDown")} · + ajoute ${stepText(i,"stepUp")}`}</div>
     </article>`;
+}
+
+function viewStock(){
+  const low = db.stock.filter(isLow).length;
+  const cats = CATEGORIES.filter(c => db.stock.some(i=>i.category===c) || ui.cat===c);
+  const chips = chip("cat","Tout","Tout",ui.cat==="Tout") +
+    chip("cat","__low",`${icon("alert")}Stock bas · ${low}`,ui.cat==="__low","low") +
+    cats.map(c=>chip("cat",c,esc(c),ui.cat===c)).join("") +
+    `<button class="chip dashed" data-act="subs" data-key="subs">${icon("pencil")}Gérer les sous-catégories</button>`;
+  const q = plain(ui.q);
+  const items = db.stock.filter(i =>
+    (ui.cat==="Tout" || (ui.cat==="__low" ? isLow(i) : i.category===ui.cat)) &&
+    (!q || plain(`${i.name} ${i.category} ${subName(i)} ${i.note}`).includes(q))
+  ).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  const html = groupByPlace(items, db.subcategories).map(s => {
+    const open = !folds.has(s.category) || !!q; // une recherche ouvre tout
+    const n = `${s.count} article${s.count>1?"s":""}`;
+    const body = (s.loose.length ? `<div class="list">${s.loose.map(stockCard).join("")}</div>` : "") +
+      s.subs.map(g=>`<h4 class="sub-head"><span>${esc(g.sub.name)}</span></h4><div class="list">${g.items.map(stockCard).join("")}</div>`).join("");
+    return `<section class="sec${open?"":" folded"}" aria-label="${esc(s.category)}">
+      <h3 class="sec-head"><button type="button" data-act="fold" data-id="${esc(s.category)}" data-key="fold-${esc(s.category)}" aria-expanded="${open}" title="${open?"Replier":"Déplier"} ${esc(s.category)}"><span class="sec-name">${esc(s.category)}</span><span class="sec-rule" aria-hidden="true"></span><span class="sec-n" aria-label="${n}">${s.count}</span>${icon("chevron")}</button></h3>
+      ${open ? body : ""}</section>`;
   }).join("");
   const empty = db.stock.length===0
     ? emptyBox("Les placards sont vides","Même pas un vieux paquet de lentilles.","add","Ajouter un article")
     : ui.cat==="__low" && !q
       ? emptyBox("Rien ne manque","Les placards se portent à merveille.","reset-filters","Voir tout le stock")
       : emptyBox("Introuvable","On a fouillé jusqu'au fond de l'étagère.","reset-filters","Effacer les filtres");
-  return [chips, `<div class="list">${html || empty}</div>`];
+  return [chips, html ? `<div class="sections">${html}</div>` : `<div class="list">${empty}</div>`];
 }
 
 const cartPicture = c => {
@@ -487,11 +525,9 @@ function viewCart(){
   const rank = c => { const n = CATEGORIES.indexOf(c.category); return n<0 ? 99 : n; };
   let filters = "", groups = "";
   if(!byStore){
-    const known = [...CATEGORIES, ...new Set(db.cart.map(c=>c.category).filter(c=>!CATEGORIES.includes(c)))];
-    groups = known.map(cat => {
-      const items = db.cart.filter(c=>c.category===cat);
-      return items.length ? `<section class="group"><h4 class="aisle">${esc(cat)}</h4>${items.map(c=>cartCard(c,false)).join("")}</section>` : "";
-    }).join("");
+    groups = groupByPlace(db.cart, db.subcategories).map(s =>
+      `<section class="group"><h4 class="aisle">${esc(s.category)}</h4>${s.loose.map(c=>cartCard(c,false)).join("")}${
+        s.subs.map(g=>`<h5 class="aisle sub">${esc(g.sub.name)}</h5>${g.items.map(c=>cartCard(c,false)).join("")}`).join("")}</section>`).join("");
   } else {
     const planned = db.cart.map(c=>({c, p:plan(c)}));
     const ids = [...activeStores().map(s=>s.id), ""].filter(id=>planned.some(x=>x.p.storeId===id));
@@ -654,6 +690,119 @@ function saveArtChoice(name){
   setArtPref(db, nameKey(name), artState.art);
 }
 
+/* ---------- Sous-catégorie dans la fiche d'un article (placard et panier) ---------- */
+const subField = () => `<label class="field" id="subBox"><span>Sous-catégorie (facultatif)</span><select name="subcategory"></select></label>
+  <p class="place-hint" id="placeHint" hidden></p>`;
+/* Liste filtrée selon la catégorie ; suggestion d'après le nom : appliquée d'office sur un nouvel article
+   tant qu'on n'a pas touché aux listes, sinon proposée en un bouton. */
+function bindPlace(v, isNew){
+  const form = $("#sheetForm"), control = n => form.elements.namedItem(n);
+  let touched = !isNew, applying = false;
+  const fill = keep => {
+    const cat = control("category").value, sel = control("subcategory");
+    const current = db.subcategories.find(s=>s.id===keep && s.category===cat);
+    const opts = [...activeSubs(db.subcategories, cat), ...(current?.hidden ? [current] : [])];
+    sel.innerHTML = '<option value="">Aucune</option>' + opts.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.hidden?" (retirée)":""}</option>`).join("");
+    sel.value = opts.some(s=>s.id===keep) ? keep : "";
+    $("#subBox").hidden = !opts.length;
+  };
+  const apply = (cat, subId) => {
+    applying = true;
+    const sel = control("category");
+    if(![...sel.options].some(o=>o.value===cat)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(cat)}">${esc(cat)}</option>`);
+    sel.value = cat;
+    sel.dispatchEvent(new Event("change", {bubbles:true})); // le dessin par défaut du rayon suit
+    fill(subId);
+    applying = false;
+  };
+  const hint = () => {
+    const name = control("name").value, p = suggestPlace(name);
+    const box = $("#placeHint");
+    if(!p || !name.trim()){ box.hidden = true; return; }
+    const sub = suggestSub(db.subcategories, name, p.category);
+    if(!touched){ apply(p.category, sub?.id || ""); box.hidden = true; return; }
+    const differs = p.category!==control("category").value || (sub && sub.id!==control("subcategory").value);
+    box.hidden = !differs;
+    if(differs) box.innerHTML = `<button type="button" class="linkish" id="applyPlace">Suggestion : ${esc(p.category)}${sub?` › ${esc(sub.name)}`:""}</button>`;
+  };
+  form.addEventListener("change", e=>{
+    if(applying) return;
+    if(e.target.name==="category"){ touched = true; fill(control("subcategory").value); hint(); }
+    if(e.target.name==="subcategory"){ touched = true; hint(); }
+  });
+  form.addEventListener("input", e=>{ if(e.target.name==="name") hint(); });
+  form.addEventListener("click", e=>{
+    if(e.target.id!=="applyPlace") return;
+    const p = suggestPlace(control("name").value);
+    if(!p) return;
+    apply(p.category, suggestSub(db.subcategories, control("name").value, p.category)?.id || "");
+    sheet.dirty = true; $("#placeHint").hidden = true;
+  });
+  fill(v.subcategory || "");
+  hint();
+}
+/* à l'enregistrement : la sous-catégorie choisie, si elle appartient bien à la catégorie */
+function placeOf(f){
+  const id = f.get("subcategory"), cat = f.get("category");
+  return db.subcategories.some(s=>s.id===id && s.category===cat) ? id : "";
+}
+const setPlace = (rec, id) => { if(id) rec.subcategory = id; else delete rec.subcategory; };
+
+/* ---------- Gérer les sous-catégories : ajouter, renommer, retirer (archiver), ranger automatiquement ---------- */
+function subsSheet(){
+  openSheet({
+    title:"Nos sous-catégories",
+    body:`<p class="info">Retirer une sous-catégorie l'enlève des choix : ses articles y restent rangés, et la rajouter sous le même nom la fait revenir.</p>
+      <div class="auto-file"><p class="info">« Ranger automatiquement » donne une sous-catégorie aux articles qui n'en ont pas encore, d'après leur nom. Rien d'autre ne change, et c'est annulable.</p>
+      <button type="button" class="btn ghost wide" id="autoFile">Ranger automatiquement</button></div>
+      ${CATEGORIES.map(c=>`<section class="sub-cat" data-cat="${esc(c)}"><h4 class="sub">${esc(c)}</h4><div class="sub-rows"></div>
+        <button type="button" class="btn ghost" data-add-sub="${esc(c)}">${icon("plus")}Ajouter dans ${esc(c)}</button></section>`).join("")}`,
+    foot:'<button type="button" class="btn ghost" data-act="close">Annuler</button><button type="submit" class="btn primary">Enregistrer</button>',
+    onSubmit(){
+      const rows = [...document.querySelectorAll("#sheetRoot .sub-cat")].flatMap(sec=>[...sec.querySelectorAll(".row")].map(r=>({id:r.dataset.id, category:sec.dataset.cat, name:r.querySelector("input").value.trim()})));
+      if(rows.some(r=>!r.name)) return fail("Chaque sous-catégorie a besoin d'un nom.");
+      const dup = rows.find((r,n)=>rows.some((o,m)=>m<n && o.category===r.category && plain(o.name)===plain(r.name)));
+      if(dup) return fail(`Deux sous-catégories « ${dup.name} » dans ${dup.category}.`);
+      const clash = rows.find(r=>db.subcategories.some(s=>s.id!==r.id && s.category===r.category && plain(s.name)===plain(r.name) && db.subcategories.some(x=>x.id===r.id)));
+      if(clash) return fail(`Le nom « ${clash.name} » appartient déjà à une autre sous-catégorie de ${clash.category}, peut-être retirée.`);
+      closeSheet();
+      undoable("Sous-catégories mises à jour.", ()=>{
+        db.subcategories.forEach(s=>{
+          const row = rows.find(r=>r.id===s.id);
+          const next = row ? {name:row.name, hidden:false} : {name:s.name, hidden:true};
+          if(next.name!==s.name || !!s.hidden!==next.hidden){ s.name = next.name; s.hidden = next.hidden; s.last = stamp("modifié"); }
+        });
+        rows.filter(r=>!db.subcategories.some(s=>s.id===r.id)).forEach(r=>ensureSub(db, r.category, r.name, db.activeProfile));
+      });
+    }
+  });
+  const addRow = (box, s) => {
+    const row = document.createElement("div");
+    row.className = "row"; row.dataset.id = s.id;
+    row.innerHTML = `<input value="${esc(s.name)}" aria-label="Nom de la sous-catégorie" placeholder="Nom de la sous-catégorie" maxlength="40"><button type="button" class="icon-btn" aria-label="Retirer cette sous-catégorie">${icon("trash")}</button>`;
+    const del = row.querySelector("button");
+    del.addEventListener("click", ()=>{
+      if(!del.classList.contains("armed")){ del.classList.add("armed"); del.innerHTML = icon("check"); del.setAttribute("aria-label","Confirmer le retrait"); return; }
+      row.remove(); sheet.dirty = true;
+    });
+    box.appendChild(row);
+    return row;
+  };
+  document.querySelectorAll("#sheetRoot .sub-cat").forEach(sec=>activeSubs(db.subcategories, sec.dataset.cat).forEach(s=>addRow(sec.querySelector(".sub-rows"), s)));
+  document.querySelectorAll("#sheetRoot [data-add-sub]").forEach(b=>b.addEventListener("click", ()=>{
+    addRow(b.previousElementSibling, {id:uid(), name:""}).querySelector("input").focus();
+  }));
+  $("#autoFile").addEventListener("click", ()=>{
+    if(sheet.dirty) return fail("Enregistrez d'abord vos modifications, puis rouvrez la fiche pour ranger automatiquement.");
+    closeSheet();
+    /* essai à blanc d'abord : pas d'« Annuler » s'il n'y a rien à ranger */
+    if(!autoFile(JSON.parse(JSON.stringify(db)), db.activeProfile)){ toast("Rien à ranger : aucune suggestion pour les articles sans sous-catégorie."); return; }
+    let n = 0;
+    undoable("Rangé.", ()=>{ n = autoFile(db, db.activeProfile); });
+    $("#toast span").textContent = `${n} article${n>1?"s":""} rangé${n>1?"s":""} dans ${n>1?"leur":"sa"} sous-catégorie.`;
+  });
+}
+
 function stockSheet(id){
   const item = db.stock.find(x=>x.id===id), isNew = !item;
   const v = item || {name:"", category:CATEGORIES.includes(ui.cat)?ui.cat:CATEGORIES[0], qty:"", unit:"g", threshold:"", note:""};
@@ -663,7 +812,7 @@ function stockSheet(id){
     title:isNew?"Nouveau dans les placards":"Modifier l'article",
     body: author(item) + priceBlock(item) + photoBlock + field("Nom précis","name",v.name,'placeholder="Coquillettes, riz basmati…" maxlength="80"') +
       brandFields(v,"Garder cette marque à part","Décoché : toutes les marques sont additionnées sous ce nom.") +
-      select("Catégorie","category",v.category,catOptions(v.category)) +
+      select("Catégorie","category",v.category,catOptions(v.category)) + subField() +
       `<div class="two">${numField("Quantité exacte","qty",v.qty)}${select("Unité","unit",v.unit,UNITS.map(u=>[u,PLURAL[u]?u+"(s)":u]))}</div>` +
       numField("Seuil d'alerte stock bas","threshold",v.threshold,"Vide : jamais d'alerte, même à zéro. 0 : alerte quand il n'y en a plus. Sinon, alerte dès que la quantité atteint ce seuil (même unité).") +
       `<fieldset class="steps"><legend>Intervalles des boutons − / +</legend>${[["stepDown","Le bouton − retire"],["stepUp","Le bouton + ajoute"]].map(([key,label])=>
@@ -688,20 +837,23 @@ function stockSheet(id){
       if(strict && !brand) return fail("Indiquez la marque à garder à part.","brand");
       saveArtChoice(name);
       const data = {name, qty, threshold, unit:f.get("unit"), category:f.get("category"), note:f.get("note").trim(), photo, brand, strict, ...steps};
+      const place = placeOf(f);
       const twin = isNew && db.stock.find(x=>sameLine(x,data));
       if(twin){
         closeSheet(); ui.q=""; ui.cat="Tout"; renderShell();
         let total = 0;
-        undoable("Regroupé.", ()=>{ total = addToLine(db.stock.find(x=>x.id===twin.id), data, stamp("ajouté")); });
+        undoable("Regroupé.", ()=>{ const line = db.stock.find(x=>x.id===twin.id); total = addToLine(line, data, stamp("ajouté")); if(!subOf(db.subcategories, line) && place && line.category===data.category) line.subcategory = place; });
         $("#toast span").textContent = `Regroupé avec « ${twin.name} » : ${qtyText(total,twin.unit)} au total.`;
         return;
       }
       if(isNew){
-        db.stock.push({id:uid(), ...data, last:stamp("ajouté")});
+        const rec = {id:uid(), ...data, last:stamp("ajouté")};
+        setPlace(rec, place); db.stock.push(rec);
         ui.q=""; ui.cat="Tout"; renderShell();
       } else {
         const current = db.stock.find(x=>x.id===id);
         Object.assign(current, data, {last:stamp("modifié")});
+        setPlace(current, place);
       }
       closeSheet(); commit();
       toast(!Store.ok ? "Mémoire du navigateur indisponible ou pleine : changement non sauvegardé." : isNew?`« ${name} » a trouvé sa place.`:"Placard mis à jour.");
@@ -728,6 +880,7 @@ function stockSheet(id){
   syncSteps(true);
   $("#sheetForm").addEventListener("change", e => { if(/^(unit|step(Down|Up)Unit)$/.test(e.target.name)) syncSteps(false, e.target.name==="unit"); });
   const art = bindArt({mode:"stock", getPhoto:()=>photo, setPhoto:v=>{ photo=v; }});
+  bindPlace(v, isNew);
   $("#photoInput").addEventListener("change", async e => {
     const file = e.target.files[0];
     if(!file) return;
@@ -748,7 +901,7 @@ function cartSheet(id){
     body: author(item) + priceBlock(item) + artField("cart") + field("Nom","name",v.name,'placeholder="Beurre demi-sel…" maxlength="80"') +
       brandFields(v,"Imposer cette marque","Décoché : n'importe quelle marque convient.") +
       `<div class="two">${numField("Quantité à acheter","qty",v.qty)}${select("Unité","unit",v.unit,UNITS.map(u=>[u,PLURAL[u]?u+"(s)":u]))}</div>` +
-      select("Catégorie / rayon","category",v.category,catOptions(v.category)) +
+      select("Catégorie / rayon","category",v.category,catOptions(v.category)) + subField() +
       '<label class="field"><span>Où l\'acheter ?</span><select name="storeId"></select></label>',
     foot: formFoot(isNew,"Mettre au panier"),
     onSubmit(f){
@@ -759,8 +912,9 @@ function cartSheet(id){
       if(strict && !brand) return fail("Indiquez la marque à imposer.","brand");
       saveArtChoice(name);
       const data = {name, qty, unit:f.get("unit"), category:f.get("category"), brand, strict, storeId:f.get("storeId")};
-      if(isNew) db.cart.push({id:uid(), checked:false, ...data, last:stamp("ajouté")});
-      else Object.assign(db.cart.find(x=>x.id===id), data, {last:stamp("modifié")});
+      const rec = isNew ? {id:uid(), checked:false, ...data, last:stamp("ajouté")} : Object.assign(db.cart.find(x=>x.id===id), data, {last:stamp("modifié")});
+      setPlace(rec, placeOf(f));
+      if(isNew) db.cart.push(rec);
       closeSheet(); commit();
       toast(isNew?`« ${name} » est au panier.`:"Panier mis à jour.");
     }
@@ -775,6 +929,7 @@ function cartSheet(id){
   };
   fillStores(true);
   $("#sheetForm").addEventListener("input", e=>{ if(e.target.name!=="storeId") fillStores(false); });
+  bindPlace(v, isNew);
   bindArt({mode:"cart", getPhoto:()=>db.stock.find(x=>isPhoto(x.photo) && nameKey(x.name)===nameKey(control("name").value))?.photo || ""});
   if(isNew) control("name").focus(); else { bindDelete("cart",id,item.name); bindPriceBlock(item); }
 }
@@ -1080,6 +1235,7 @@ const ACTIONS = {
   names:namesSheet, sync:syncSheet, lists:listsSheet, close:closeSheet,
   toast:()=>{ $("#toast").hidden=true; toastAction?.(); },
   cat:id=>{ ui.cat=id; render(); },
+  fold:id=>toggleFold(id), subs:()=>subsSheet(),
   list:id=>{ ui.list=id; render(); },
   favs:()=>{ ui.favOnly=!ui.favOnly; render(); },
   clearq:()=>{ ui.q=""; $("#q").value=""; $("#clearq").hidden=true; render(); $("#q").focus(); },
@@ -1156,6 +1312,7 @@ export async function start(){
   });
   document.addEventListener("keydown", e => { if(e.key==="Escape" && sheet) closeSheet(); });
   ui.zoom = readZoom();
+  folds = readFolds();
   renderShell();
   render();
   renderSync();

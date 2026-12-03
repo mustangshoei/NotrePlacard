@@ -4,7 +4,7 @@
  * Lancer : npm run captures
  */
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import pixelmatch from "pixelmatch";
@@ -19,6 +19,8 @@ const VIEWS = {
 };
 /** Écart toléré (part des pixels) : polices et anticrénelage peuvent bouger d'un pixel. */
 const MAX_DIFF = 0.005;
+/** Écarts voulus depuis le prototype (déc. 2026) : placard en sections, panier avec sous-rayons. Captures écrites, pas comparées. */
+const CHANGED = new Set<string>(["placards", "panier"]);
 
 async function open(page: Page, url: string, pc: boolean) {
   await page.goto(url);
@@ -55,8 +57,53 @@ for (const [view, { viewport, pc }] of Object.entries(VIEWS)) {
         if (n) writeFileSync(`${OUT}/${view}-${tab}-diff.png`, PNG.sync.write(diff));
         const ratio = n / (a.width * a.height);
         test.info().annotations.push({ type: "écart", description: `${(ratio * 100).toFixed(3)} % (${n} px)` });
-        expect(ratio, `écart visuel ${view}/${tab}`).toBeLessThan(MAX_DIFF);
+        if (!CHANGED.has(tab)) expect(ratio, `écart visuel ${view}/${tab}`).toBeLessThan(MAX_DIFF);
       });
     }
   });
 }
+
+/* Évolutions : placard en sections (mobile, et PC aux 4 niveaux de zoom), nouveaux dessins */
+test.describe("évolutions", () => {
+  test("placard en sections, mobile", async ({ browser }) => {
+    const page = await browser.newPage({ viewport: VIEWS.mobile.viewport, deviceScaleFactor: 1, locale: "fr-FR" });
+    await open(page, "http://localhost:5173/", false);
+    await page.screenshot({ path: `${OUT}/mobile-sections.png` });
+    await page.evaluate(() => document.querySelector("#main")!.scrollTo(0, 900));
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${OUT}/mobile-sections-defilement.png` });
+    await page.close();
+  });
+  test("placard en sections, PC aux 4 zooms", async ({ browser }) => {
+    const page = await browser.newPage({ viewport: VIEWS.pc.viewport, deviceScaleFactor: 1, locale: "fr-FR" });
+    await open(page, "http://localhost:5173/", true);
+    for (let i = 0; i < 2; i++) await page.click("[data-act=zoom-out]"); // Normal → Mosaïque
+    for (const name of ["mosaique", "compact", "normal", "grand"]) {
+      await page.evaluate(() => document.querySelector("#main")!.scrollTo(0, 260));
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${OUT}/pc-sections-${name}.png` });
+      if (name !== "grand") await page.click("[data-act=zoom-in]");
+    }
+    await page.evaluate(() => localStorage.removeItem("carnet-commun:zoom"));
+    await page.close();
+  });
+  test("nouveaux dessins et variantes", async ({ browser }) => {
+    const catalog = JSON.parse(readFileSync("assets/illustrations/catalog.json", "utf8")) as { key: string; nom: string; serie: number }[];
+    const variants = JSON.parse(readFileSync("assets/illustrations/variantes.json", "utf8")) as Record<string, { couleurs: Record<string, string[]>; variantes: Record<string, string>[] }>;
+    const svg = (k: string) => readFileSync(`assets/illustrations/avec-fond/${k}.svg`, "utf8").replace('width="256" height="256"', 'width="112" height="112"');
+    const tiles: [string, string][] = [];
+    for (const e of catalog.filter((x) => x.serie === 3)) {
+      const set = variants[e.key];
+      if (!set) { tiles.push([e.nom, svg(e.key)]); continue; }
+      for (const v of set.variantes) {
+        let out = svg(e.key);
+        for (const [role, olds] of Object.entries(set.couleurs)) for (const old of olds) out = out.split(old).join(v[role]);
+        tiles.push([v.nom, out]);
+      }
+    }
+    const page = await browser.newPage({ viewport: { width: 1000, height: 600 }, deviceScaleFactor: 1 });
+    await page.setContent(`<body style="margin:0;padding:16px;background:#181715;color:#A8A298;font:12px sans-serif;display:flex;flex-wrap:wrap;gap:12px">${tiles.map(([n, s]) => `<figure style="margin:0;width:112px;text-align:center">${s}<figcaption>${n}</figcaption></figure>`).join("")}</body>`);
+    await page.screenshot({ path: `${OUT}/dessins-nouveaux.png`, fullPage: true });
+    await page.close();
+  });
+});

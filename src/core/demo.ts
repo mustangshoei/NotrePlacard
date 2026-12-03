@@ -1,6 +1,6 @@
 /* Données de démonstration (identiques au prototype V2). Les prix sont inventés et marqués demo:true. */
 import { today } from "./format";
-import type { CartItem, Db, ProfileId, StockItem, Wish } from "./model";
+import { defaultSubcategories, type CartItem, type Db, type ProfileId, type StockItem, type Wish } from "./model";
 import type { Unit } from "./units";
 
 export function demoPrices(now = Date.now()): Pick<Db, "stores" | "prices"> {
@@ -26,15 +26,23 @@ export function demoPrices(now = Date.now()): Pick<Db, "stores" | "prices"> {
 
 export function demoData(now = Date.now()): Db {
   const mark = (by: ProfileId, verb = "ajouté") => ({ by, verb, at: now });
+  /* sous-catégories de démo : ids fixes de la liste de départ (« sc-frais-fromages »…) */
+  const SUB: Record<string, string> = {
+    s1: "sc-epicerie-salee-pates", s2: "sc-epicerie-salee-pates", s14: "sc-epicerie-salee-pates", s3: "sc-epicerie-salee-riz-feculents",
+    s4: "sc-epicerie-salee-conserves", s5: "sc-frais-laitiers-yaourts", s6: "sc-frais-oeufs", s7: "sc-frais-fromages",
+    s8: "sc-sucre-chocolat-confiseries", s15: "sc-frais-viandes-poissons", c2: "sc-frais-laitiers-yaourts", c3: "sc-frais-laitiers-yaourts",
+    c5: "sc-epicerie-salee-pates",
+  };
+  const sub = (id: string) => (SUB[id] ? { subcategory: SUB[id] } : {});
   const S = (id: string, name: string, category: string, qty: number, unit: Unit, threshold: number | null, by: ProfileId, note = "", verb?: string): StockItem =>
-    ({ id, name, category, qty, unit, threshold, note, last: mark(by, verb) });
+    ({ id, name, category, ...sub(id), qty, unit, threshold, note, last: mark(by, verb) });
   const C = (id: string, name: string, category: string, qty: number, unit: Unit, by: ProfileId, checked = false): CartItem =>
-    ({ id, name, category, qty, unit, checked, last: mark(by) });
+    ({ id, name, category, ...sub(id), qty, unit, checked, last: mark(by) });
   const W = (id: string, title: string, listId: string, price: number | null, url: string, note: string, fav: boolean, done: boolean, by: ProfileId): Wish =>
     ({ id, title, listId, price, url, note, fav, done, last: mark(by) });
   return {
     version: 1, updatedAt: now, activeProfile: "elle",
-    ...demoPrices(now), artPrefs: {},
+    ...demoPrices(now), artPrefs: {}, subcategories: defaultSubcategories(),
     profiles: { lui: "Lui", elle: "Elle" },
     stock: [
       S("s1", "Coquillettes", "Épicerie salée", 450, "g", 250, "elle", "Pour les soirs de flemme, avec beaucoup de comté."),
@@ -80,7 +88,7 @@ export function emptyDb(now = Date.now()): Db {
   return {
     version: 1, updatedAt: now, activeProfile: "lui",
     profiles: { lui: "Lui", elle: "Elle" },
-    stores: [], prices: [], stock: [], cart: [], wishes: [], artPrefs: {},
+    stores: [], prices: [], stock: [], cart: [], wishes: [], artPrefs: {}, subcategories: defaultSubcategories(),
     lists: [list(`l1${t}`, "Maison & Déco"), list(`l2${t}`, "Sorties & Restos"), list(`l3${t}`, "Idées Cadeaux"), list(`l4${t}`, "Projets")],
   };
 }

@@ -108,6 +108,29 @@ h2{font:600 27px/1.2 var(--serif)}
 .group{display:contents}
 .aisle{display:flex;align-items:center;gap:10px;margin:8px 2px -2px;font:600 14px var(--serif);color:var(--ocre)}
 .aisle::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.aisle.sub{margin:2px 2px -4px 12px;font-size:13px;color:var(--sub)}
+/* Placard en sections (catégories, puis sous-catégories) */
+.sections{display:flex;flex-direction:column}
+.sec{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
+.sec-head{position:sticky;top:var(--sec-top,0px);z-index:4;background:var(--bg);margin:0 -16px;padding:0 16px}
+.sec-head button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font:600 18px/1.2 var(--serif);color:var(--sub);text-align:left}
+.sec-name{overflow-wrap:anywhere}
+.sec-rule{flex:1;min-width:16px;border-top:1px solid var(--line)}
+.sec-n{font:700 13px var(--sans);font-variant-numeric:tabular-nums}
+.sec-head svg.i{width:18px;height:18px;flex:none;transition:transform .2s}
+.sec.folded .sec-head svg.i{transform:rotate(-90deg)}
+.sec.folded{padding-bottom:4px}
+.sub-head{display:flex;align-items:center;gap:10px;margin:2px 2px -2px 12px;font:600 14.5px/1.2 var(--serif);color:var(--sub)}
+.sub-head::after{content:"";flex:0 1 120px;border-top:1px solid var(--line)}
+body.pc .sec-head{margin:0;padding:0}
+/* Fiche : sous-catégorie et gestion */
+.place-hint{margin-top:-8px}
+.linkish{min-height:44px;color:var(--ocre);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.sub-cat{display:flex;flex-direction:column;gap:10px}
+.sub-rows{display:flex;flex-direction:column;gap:10px}
+.sub-rows:empty{display:none}
+.sub-cat [data-add-sub]{align-self:flex-start}
+.auto-file{display:flex;flex-direction:column;gap:10px;border:1px dashed var(--line);border-radius:14px;padding:12px}
 .buy{display:flex;align-items:center;gap:14px;padding:16px 10px 16px 16px;min-height:84px}
 .box{width:34px;height:34px;flex:none;border-radius:11px;border:2px solid #6A645A;display:grid;place-items:center;color:transparent}
 .box svg.i{width:22px;height:22px;stroke-width:3.2}

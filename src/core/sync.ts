@@ -54,7 +54,7 @@ export function toFiles(db: Db): Record<FileKey, string> {
   const nonEmpty = (o: object | undefined) => (o && Object.keys(o).length ? o : undefined);
   const carnet = {
     version: db.version, profiles: db.profiles, profilesAt: db.profilesAt,
-    stores: db.stores, prices: db.prices, stock, cart: db.cart, lists: db.lists, wishes: db.wishes,
+    stores: db.stores, subcategories: db.subcategories, prices: db.prices, stock, cart: db.cart, lists: db.lists, wishes: db.wishes,
     artPrefs: db.artPrefs, artPrefsAt: nonEmpty(db.artPrefsAt), deleted: nonEmpty(db.deleted),
   } as Record<string, unknown>;
   /* champs inconnus (ajoutés par une version plus récente de l'appli) : conservés, jamais effacés */
