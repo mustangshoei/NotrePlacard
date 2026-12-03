@@ -48,7 +48,7 @@ db = {
 }
 ```
 
-- Article de stock : `name, category, qty, unit, threshold, note, photo (JPEG 240 px en data URL), brand, strict, stepUp{value,unit}, stepDown{value,unit}, art?, noMemo?`.
+- Article de stock : `name, category, qty, unit, threshold (nombre ou null), note, photo (JPEG 240 px en data URL), brand, strict, stepUp{value,unit}, stepDown{value,unit}, art?, noMemo?`.
 - Article de panier : idem + `checked, storeId`.
 - Chaque enregistrement porte `last: {by, verb, at}` (« modifié par Elle », etc.). **N'afficher ces tampons que dans la feuille de paramètres de l'article**, jamais sur les cartes.
 - Clés « annulables » (undo) : `stock, cart, lists, wishes, stores, prices, artPrefs`.
@@ -58,8 +58,12 @@ db = {
 
 - **Unités** : `g, kg, ml, L, unité, boîte, paquet`, avec conversion **par famille** (masse, volume, pièce).
 - **Pas +/−** par article, modifiables (ex. « + » ajoute 1 L au lieu de 500 mL ; « − » retire 100 mL). `STEP` / `RESTOCK` par défaut selon l'unité.
-- **Stock bas** : `isLow = qty <= 0 || (threshold > 0 && qty <= threshold)`.
-- **Envoyer au panier** : quantité suggérée = `max(RESTOCK[unit], ceil(max(0, threshold*2 − qty) / base) * base)`.
+- **Stock bas** (règle de déc. 2026, remplace l'ancienne) : `isLow = threshold !== null && threshold !== undefined && threshold !== "" && (qty <= 0 || (threshold > 0 && qty <= threshold))`.
+  - **Seuil vide** (`threshold: null`) : jamais d'alerte, même à 0 (ex. steak haché). La quantité 0 s'affiche en gris discret, hors compteurs « stock bas ».
+  - **Seuil 0** : alerte quand il n'y en a plus. **Seuil > 0** : alerte dès que `qty <= threshold`.
+  - Formulaire : champ vide → `null` (jamais `0`). `null` doit survivre à la synchro JSON / Drive. Les `0` des carnets existants restent des `0` (aucune conversion automatique).
+  - Articles créés en rangeant les courses : `threshold: null`.
+- **Envoyer au panier** : quantité suggérée = `max(RESTOCK[unit], ceil(max(0, threshold*2 − qty) / base) * base)` (un seuil `null` compte comme 0). L'envoi manuel reste possible sans seuil.
 - **Ranger les courses** (`putAway`) : les articles cochés fusionnent dans le stock par **nom + famille d'unité** (conversion), sinon création.
 - **Marques fusionnées par défaut** : 200 g Lustucru + 300 g Panzani de pennes = 500 g de pennes. `strict` garde une marque à part.
 - **nameKey** : clé de nom insensible aux accents, à la casse et au pluriel (sert à la fusion, aux prix et à la mémoire des dessins).

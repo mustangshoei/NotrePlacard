@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addToLine, cartEntryFor, decrement, findInCart, increment, isLow, putAway, sameLine, suggestedQty } from "../../src/core/stock";
+import { addToLine, cartEntryFor, decrement, findInCart, increment, isLow, parseThreshold, putAway, sameLine, suggestedQty } from "../../src/core/stock";
+import { fromFiles, toFiles } from "../../src/core/sync";
 import { nameKey, plain, safeUrl } from "../../src/core/text";
 import { demoData } from "../../src/core/demo";
 import { stamp, type StockItem, type CartItem } from "../../src/core/model";
@@ -23,6 +24,27 @@ describe("nameKey", () => {
 });
 
 describe("isLow", () => {
+  it("seuil vide ≠ seuil 0", () => {
+    expect(isLow({ qty: 0, threshold: null })).toBe(false); // seuil vide : jamais d'alerte, même à 0
+    expect(isLow({ qty: 0, threshold: undefined })).toBe(false);
+    expect(isLow({ qty: 0, threshold: 0 })).toBe(true); // seuil 0 : alerte à 0
+    expect(isLow({ qty: 2, threshold: 2 })).toBe(true);
+    expect(isLow({ qty: 3, threshold: 2 })).toBe(false);
+  });
+  it("formulaire : vide → null, 0 → 0", () => {
+    expect(parseThreshold("")).toBeNull();
+    expect(parseThreshold("   ")).toBeNull();
+    expect(parseThreshold("0")).toBe(0);
+    expect(parseThreshold("1,5")).toBe(1.5);
+    expect(parseThreshold("abc")).toBeNaN();
+  });
+  it("null survit à l'aller-retour JSON / Drive", () => {
+    const db = demoData(1);
+    db.stock[0].threshold = null;
+    const back = fromFiles(toFiles(db).carnet, toFiles(db).photos)!;
+    expect(back.stock[0].threshold).toBeNull();
+    expect(back.stock.find((s) => s.id === "s15")!.threshold).toBeNull();
+  });
   it("épuisé ou sous le seuil", () => {
     expect(isLow({ qty: 0, threshold: 0 })).toBe(true);
     expect(isLow({ qty: 200, threshold: 200 })).toBe(true);
@@ -38,6 +60,7 @@ describe("envoi au panier", () => {
     expect(suggestedQty({ qty: 1, threshold: 1, unit: "L" })).toBe(1);
     expect(suggestedQty({ qty: 0.2, threshold: 1.5, unit: "kg" })).toBe(3); // 2.8 → 3
     expect(suggestedQty({ qty: 9, threshold: 0, unit: "unité" })).toBe(1);
+    expect(suggestedQty({ qty: 0, threshold: null, unit: "g" })).toBe(500); // sans seuil : compte comme 0
   });
   it("crée une ligne de panier avec la marque seulement si elle est imposée", () => {
     const e = cartEntryFor(item({ qty: 150, threshold: 200, brand: "Panzani", strict: false }), "elle");
@@ -99,7 +122,7 @@ describe("ranger les courses (putAway)", () => {
     expect(db.stock.find((s) => s.id === "s10")!.qty).toBe(720); // 220 g + 500 g
     expect(db.stock.find((s) => s.id === "s5")!.qty).toBe(3); // 1 L + 2 L
     const pq = db.stock.find((s) => s.name === "Papier toilette")!;
-    expect(pq).toMatchObject({ qty: 1, unit: "paquet", threshold: 0 });
+    expect(pq).toMatchObject({ qty: 1, unit: "paquet", threshold: null }); // créé sans seuil
     expect(db.cart.map((c) => c.id)).toEqual(["c2", "c4", "c5"]);
     expect(db.deleted).toEqual({ "cart:c1": 5_000, "cart:c3": 5_000, "cart:c6": 5_000 });
   });

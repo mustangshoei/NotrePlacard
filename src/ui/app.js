@@ -9,7 +9,7 @@ import {
   plain, nameKey, brandKey, brandName, safeUrl, uid,
   fmt, unitLabel, qtyText, euros, today, dateText,
   stamp as makeStamp,
-  isLow, sameLine, findInCart, cartEntryFor, increment, decrement, addToLine, putAway as putAwayCore,
+  isLow, parseThreshold, sameLine, findInCart, cartEntryFor, increment, decrement, addToLine, putAway as putAwayCore,
   familyOf, productKey, perBase, baseUnit, byDate, recordsFor as recordsIn, offers as offersIn, trend,
   storeOf as storeIn, activeStores as activeIn, storeColor as colorIn, cartOffers as cartOffersIn, plan as planIn, estimate, ensureStore as ensureIn, isOld,
   ART_INFO, artFor as artForCore, artChoices, isPhoto,
@@ -437,7 +437,7 @@ function viewStock(){
     const low = isLow(i), there = inCart(i);
     const title = `<div class="name">${esc(i.name)}</div>`;
     const tags = `<div class="meta">${low?`<span class="flag">${icon("alert")}${i.qty<=0?"Épuisé":"Stock bas"}</span>`:""}<span>${esc(i.category)}</span>${i.strict?`<span class="brand-tag">${esc(i.brand)} uniquement</span>`:""}</div>`;
-    const amount = `<div class="qty">${fmt(i.qty)}<small>${unitLabel(i.unit,i.qty)}</small></div>`;
+    const amount = `<div class="qty${i.qty<=0 && !low?" none":""}">${fmt(i.qty)}<small>${unitLabel(i.unit,i.qty)}</small></div>`;
     const note = i.note?`<p class="note">${esc(i.note)}</p>`:"";
     const head = `<div class="labels"><div class="thumb">${picture(i)}</div><div class="info-col"><div class="card-top">${title}${amount}</div>${tags}${note}</div></div>`;
     return `<article class="card stock ${low?"is-low":""}">
@@ -665,14 +665,14 @@ function stockSheet(id){
       brandFields(v,"Garder cette marque à part","Décoché : toutes les marques sont additionnées sous ce nom.") +
       select("Catégorie","category",v.category,catOptions(v.category)) +
       `<div class="two">${numField("Quantité exacte","qty",v.qty)}${select("Unité","unit",v.unit,UNITS.map(u=>[u,PLURAL[u]?u+"(s)":u]))}</div>` +
-      numField("Seuil d'alerte stock bas","threshold",v.threshold,"Alerte quand la quantité atteint ce seuil, dans la même unité. Vide ou 0 : alerte seulement à zéro.") +
+      numField("Seuil d'alerte stock bas","threshold",v.threshold,"Vide : jamais d'alerte, même à zéro. 0 : alerte quand il n'y en a plus. Sinon, alerte dès que la quantité atteint ce seuil (même unité).") +
       `<fieldset class="steps"><legend>Intervalles des boutons − / +</legend>${[["stepDown","Le bouton − retire"],["stepUp","Le bouton + ajoute"]].map(([key,label])=>
         `<div class="step-row">${numField(label, key+"Value", v[key]?.value ?? "")}<label class="field"><span>Unité</span><select name="${key}Unit"></select></label></div>`).join("")}<p>Champ vide : intervalle automatique, indiqué en gris.</p></fieldset>` +
       noteField(v.note),
     foot: formFoot(isNew,"Ranger au placard"),
     onSubmit(f){
       const name = f.get("name").trim(), qty = parseNum(f.get("qty"));
-      const raw = f.get("threshold").trim(), threshold = raw==="" ? 0 : parseNum(raw);
+      const threshold = parseThreshold(f.get("threshold"));
       if(!name) return fail("Il faut un petit nom à cet article.","name");
       if(isNaN(qty)) return fail("Indiquez une quantité positive ou zéro, par exemple 450 ou 1,5.","qty");
       if(isNaN(threshold)) return fail("Le seuil doit être un nombre positif, ou rester vide.","threshold");

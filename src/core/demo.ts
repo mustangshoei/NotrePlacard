@@ -26,7 +26,7 @@ export function demoPrices(now = Date.now()): Pick<Db, "stores" | "prices"> {
 
 export function demoData(now = Date.now()): Db {
   const mark = (by: ProfileId, verb = "ajouté") => ({ by, verb, at: now });
-  const S = (id: string, name: string, category: string, qty: number, unit: Unit, threshold: number, by: ProfileId, note = "", verb?: string): StockItem =>
+  const S = (id: string, name: string, category: string, qty: number, unit: Unit, threshold: number | null, by: ProfileId, note = "", verb?: string): StockItem =>
     ({ id, name, category, qty, unit, threshold, note, last: mark(by, verb) });
   const C = (id: string, name: string, category: string, qty: number, unit: Unit, by: ProfileId, checked = false): CartItem =>
     ({ id, name, category, qty, unit, checked, last: mark(by) });
@@ -51,6 +51,7 @@ export function demoData(now = Date.now()): Db {
       S("s12", "Liquide vaisselle", "Maison", 300, "ml", 200, "lui"),
       S("s13", "Éponges", "Maison", 3, "unité", 2, "elle"),
       S("s14", "Pennes", "Épicerie salée", 500, "g", 200, "lui"),
+      S("s15", "Steak haché", "Frais", 0, "unité", null, "lui", "Pas de seuil : on en rachète quand on veut."),
     ],
     cart: [
       C("c1", "Café en grains", "Boissons", 500, "g", "lui"),

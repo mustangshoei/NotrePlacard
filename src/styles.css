@@ -92,6 +92,7 @@ h2{font:600 27px/1.2 var(--serif)}
 
 .stock.is-low{border-color:#7C402D;background:linear-gradient(100deg,#2D211C,var(--card) 65%)}
 .stock.is-low .qty{color:#F08A68}
+.qty.none{color:var(--sub);font-weight:700}
 .flag{display:inline-flex;align-items:center;gap:5px;background:var(--terra);color:#1B0D08;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:800}
 .flag svg.i{width:13px;height:13px;stroke-width:2.5}
 .actions{display:flex;gap:8px;margin-top:14px;align-items:stretch}

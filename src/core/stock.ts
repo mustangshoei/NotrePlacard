@@ -2,11 +2,17 @@
 import type { CartItem, Db, ProfileId, Stamp, StockItem } from "./model";
 import { stamp } from "./model";
 import { brandKey, nameKey, plain, uid } from "./text";
-import { FAMILY, RESTOCK, convert, round, stepDelta, type Unit } from "./units";
+import { FAMILY, RESTOCK, convert, parseNum, round, stepDelta, type Unit } from "./units";
 import { removeRecords } from "./merge";
 
-/** Stock bas : épuisé, ou seuil atteint. */
-export const isLow = (i: { qty: number; threshold: number }) => i.qty <= 0 || (i.threshold > 0 && i.qty <= i.threshold);
+/** Un seuil est-il réglé ? Vide (null) : jamais d'alerte, même à zéro. */
+export const hasThreshold = (t: unknown): t is number => t !== null && t !== undefined && t !== "" && Number.isFinite(t);
+/** Stock bas : seuil réglé, et épuisé ou seuil atteint. Seuil vide : jamais d'alerte ; seuil 0 : alerte à zéro. */
+export const isLow = (i: { qty: number; threshold?: number | null }) =>
+  hasThreshold(i.threshold) && (i.qty <= 0 || (i.threshold > 0 && i.qty <= i.threshold));
+
+/** Seuil saisi dans le formulaire : vide → null (pas d'alerte), sinon le nombre (NaN si invalide). */
+export const parseThreshold = (raw: unknown) => (String(raw ?? "").trim() === "" ? null : parseNum(raw));
 
 interface Line { name: string; unit: Unit; strict?: boolean; brand?: string }
 /** Même ligne de stock : même nom, même famille d'unité, et même marque seulement si elle est gardée à part. */
@@ -20,9 +26,9 @@ export const findInCart = (cart: CartItem[], i: { name: string; strict?: boolean
     (!(i.strict || c.strict) || (!!i.strict === !!c.strict && plain(i.brand || "") === plain(c.brand || ""))));
 
 /** Quantité proposée à l'envoi au panier : de quoi repasser nettement au-dessus du seuil. */
-export function suggestedQty(s: { qty: number; threshold: number; unit: Unit }) {
-  const base = RESTOCK[s.unit];
-  return round(Math.max(base, Math.ceil(Math.max(0, s.threshold * 2 - s.qty) / base) * base));
+export function suggestedQty(s: { qty: number; threshold?: number | null; unit: Unit }) {
+  const base = RESTOCK[s.unit], threshold = hasThreshold(s.threshold) ? s.threshold : 0;
+  return round(Math.max(base, Math.ceil(Math.max(0, threshold * 2 - s.qty) / base) * base));
 }
 
 /** Nouvelle ligne de panier pour un article du placard. */
@@ -48,7 +54,8 @@ export function addToLine(line: StockItem, data: Addable, last: Stamp) {
   if (!line.strict && brandKey(line.brand) !== brandKey(data.brand)) line.brand = "";
   if (!line.note && data.note) line.note = data.note;
   if (!line.photo && data.photo) line.photo = data.photo;
-  if (!line.threshold && data.threshold) line.threshold = data.threshold;
+  /* seuil : on prend celui de la saisie si la ligne n'en a pas, ou n'a que 0 */
+  if (hasThreshold(data.threshold) && (!hasThreshold(line.threshold) || (!line.threshold && data.threshold > 0))) line.threshold = data.threshold;
   line.last = last;
   return line.qty;
 }
@@ -56,7 +63,8 @@ export function addToLine(line: StockItem, data: Addable, last: Stamp) {
 /**
  * Range les articles cochés du panier dans le placard : même ligne (sameLine)
  * → on additionne (de préférence dans la même unité, sinon en convertissant) ;
- * sinon on crée l'article. Une marque différente efface la marque de la ligne.
+ * sinon on crée l'article, sans seuil (pas d'alerte tant qu'on n'en règle pas).
+ * Une marque différente efface la marque de la ligne.
  */
 export function putAway(db: Db, by: ProfileId, at = Date.now()) {
   const bought = db.cart.filter((c) => c.checked);
@@ -71,7 +79,7 @@ export function putAway(db: Db, by: ProfileId, at = Date.now()) {
       added++;
     } else {
       db.stock.push({
-        id: uid(), name: c.name, category: c.category, qty: c.qty, unit: c.unit, threshold: 0, note: "",
+        id: uid(), name: c.name, category: c.category, qty: c.qty, unit: c.unit, threshold: null, note: "",
         brand: c.strict ? c.brand : "", strict: !!c.strict, last: stamp(by, "ajouté", at),
       });
       created++;

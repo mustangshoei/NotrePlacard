@@ -5,7 +5,9 @@ export type ProfileId = "lui" | "elle";
 export interface Stamp { by: ProfileId; verb: string; at: number }
 
 export interface StockItem {
-  id: string; name: string; category: string; qty: number; unit: Unit; threshold: number; note: string;
+  id: string; name: string; category: string; qty: number; unit: Unit;
+  /** Seuil d'alerte ; null = pas de seuil (jamais d'alerte, même à 0). */
+  threshold: number | null; note: string;
   photo?: string; brand?: string; strict?: boolean;
   stepUp?: StepConf | null; stepDown?: StepConf | null;
   art?: string; noMemo?: boolean;
